@@ -18,7 +18,16 @@ onMounted(() => {
     countdown.value--
     if (countdown.value <= 0) {
       clearInterval(intervalId)
-      router.push({ name: 'home' })
+      
+      const authData = localStorage.getItem('vista-auth')
+      if (authData) {
+        const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com/login'
+        // Ensure the URL correctly appends the query parameter depending on whether a trailing slash exists
+        const separator = baseUrl.endsWith('/') ? '?' : '/?'
+        window.location.href = `${baseUrl}${separator}auth=${encodeURIComponent(authData)}`
+      } else {
+        router.push({ name: 'home' })
+      }
     }
   }, 1000)
 })
