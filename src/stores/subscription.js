@@ -378,19 +378,71 @@ export const useSubscriptionStore = defineStore('subscription', {
           return
         }
 
-        // ── Activate subscription directly ──
-        this.subscriptionStatus = 'active'
-        if (this.userData) {
-          this.userData.subscriptionFlag = true
-          saveUserToLocalStorage(this.userData)
-        } else {
+        try {
           const auth = getUserFromLocalStorage()
-          auth.isSubscribed = true
-          localStorage.setItem('vista-auth', JSON.stringify(auth))
+          const token = auth.accessToken
+
+          if (!this.selectedProductObj) {
+            this.setError('Plan details not found. Please try again.')
+            this.loading = false
+            return
+          }
+
+          const payRes = await fetch(
+            'https://api-prod.vistaslearning.com/api/v2/subscription/user-newsubscription',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify(this.selectedProductObj)
+            }
+          )
+
+          const payData = await payRes.json()
+
+          if (!payRes.ok || !payData.data) {
+            this.setError(payData.message || 'Payment initiation failed. Please try again.')
+            this.loading = false
+            return
+          }
+
+          const params = payData.data.paymentParameters
+
+          const form = document.createElement('form')
+          form.method = 'POST'
+          form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
+
+          Object.entries(params).forEach(([key, value]) => {
+            const input = document.createElement('input')
+            input.type = 'hidden'
+            input.name = key
+            input.value = value
+            form.appendChild(input)
+          })
+
+          document.body.appendChild(form)
+
+          const hasCallbackUrl = Object.keys(params).some(
+            (key) => key.toUpperCase() === 'CALLBACK_URL'
+          )
+
+          if (!hasCallbackUrl) {
+            const returnInput = document.createElement('input')
+            returnInput.type = 'hidden'
+            returnInput.name = 'CALLBACK_URL'
+            returnInput.value = window.location.origin + '/payment-callback'
+            form.appendChild(returnInput)
+          }
+
+          form.submit()
+
+        } catch (err) {
+          console.error('Payment initiation error:', err)
+          this.setError('Payment initiation failed. Please try again.')
+          this.loading = false
         }
-        this.showToast("Subscription Activated!")
-        this.closeModal()
-        window.location.href = 'https://www.student.vistaslearning.com/guest/'
 
       } catch (err) {
         console.error('Verify OTP error:', err)

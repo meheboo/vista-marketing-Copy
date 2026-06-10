@@ -208,15 +208,47 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
     store.isExistingUser = true
+    store.selectedProductObj = { id: 'prod-14m', amount: 1999 }
     
     const mockUserData = { accessToken: 'new-session-token', subscriptionFlag: false }
     api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
+
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          paymentParameters: {
+            MID: 'test-mid',
+            CALLBACK_URL: 'https://api-prod.vistaslearning.com/callback'
+          }
+        }
+      })
+    })
+    global.fetch = mockFetch
+
+    const submitSpy = vi.fn()
+    const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tagName) => {
+      if (tagName === 'form') {
+        return {
+          method: '',
+          action: '',
+          appendChild: vi.fn(),
+          submit: submitSpy
+        }
+      }
+      return { type: '', name: '', value: '' }
+    })
+    const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
 
     await store.verifyOtpAndCheckout()
 
     expect(api.verifyOtpExistingUser).toHaveBeenCalledWith(store.mobileNumber, '123456')
     expect(store.accessToken).toBe('new-session-token')
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/guest/')
+    expect(mockFetch).toHaveBeenCalled()
+    expect(submitSpy).toHaveBeenCalled()
+
+    createElementSpy.mockRestore()
+    appendChildSpy.mockRestore()
   })
 
   it('handles verification failure for existing user', async () => {
@@ -240,6 +272,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.isExistingUser = false
     store.mobileNumber = '9876543210'
     store.userName = 'Jane Doe'
+    store.selectedProductObj = { id: 'prod-14m', amount: 1999 }
 
     api.verifyOtpNewUser.mockResolvedValue({ data: true })
     api.registerNewUser.mockResolvedValue({
@@ -247,11 +280,42 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       data: { accessToken: 'new-user-token', subscriptionFlag: false }
     })
 
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          paymentParameters: {
+            MID: 'test-mid'
+          }
+        }
+      })
+    })
+    global.fetch = mockFetch
+
+    const submitSpy = vi.fn()
+    const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation((tagName) => {
+      if (tagName === 'form') {
+        return {
+          method: '',
+          action: '',
+          appendChild: vi.fn(),
+          submit: submitSpy
+        }
+      }
+      return { type: '', name: '', value: '' }
+    })
+    const appendChildSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
+
     await store.verifyOtpAndCheckout()
 
     expect(api.verifyOtpNewUser).toHaveBeenCalledWith('9876543210', '123456')
     expect(api.registerNewUser).toHaveBeenCalledWith('9876543210', 'Jane Doe', '123456')
     expect(store.accessToken).toBe('new-user-token')
+    expect(mockFetch).toHaveBeenCalled()
+    expect(submitSpy).toHaveBeenCalled()
+
+    createElementSpy.mockRestore()
+    appendChildSpy.mockRestore()
   })
 
   it('handles verifyOtp failure for new user', async () => {
@@ -341,7 +405,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.isExistingUser = true
     
     // Force userData to be missing in store by using defineProperty
-    const mockUserData = { accessToken: 'token', subscriptionFlag: false }
+    const mockUserData = { accessToken: 'token', subscriptionFlag: true }
     api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
 
     Object.defineProperty(store, 'userData', {
@@ -350,14 +414,10 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       configurable: true
     })
 
-    // Set spy on localStorage
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
-
     await store.verifyOtpAndCheckout()
 
     expect(store.subscriptionStatus).toBe('active')
-    expect(setItemSpy).toHaveBeenCalled()
-    setItemSpy.mockRestore()
+    expect(storage.saveUserToLocalStorage).toHaveBeenCalledWith(mockUserData)
   })
 
   it('handles checkout try-catch error and formats error message', async () => {
