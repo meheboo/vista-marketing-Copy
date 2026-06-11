@@ -7,7 +7,12 @@ const themeStore = useThemeStore()
 const subscriptionStore = useSubscriptionStore()
 
 const isDropdownOpen = ref(false)
+const isMobileMenuOpen = ref(false)
 const boards = ['Karnataka', 'CBSE']
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
+}
 
 // Close dropdown when clicking outside
 const closeDropdown = (e) => {
@@ -31,7 +36,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="h-[52px] min-h-[52px] px-6 flex items-center bg-transparent z-50">
+  <header class="h-[52px] min-h-[52px] px-6 flex items-center bg-[var(--bg-main)]/80 backdrop-blur-md border-b border-[var(--border-light)] z-50">
     <div class="flex items-center w-full relative">
       <!-- Left: Logo -->
       <div class="flex-1 flex items-center gap-2">
@@ -63,73 +68,144 @@ onUnmounted(() => {
       </div>
 
       <!-- Right: Chips & Toggle -->
-      <div class="flex-1 flex items-center justify-end gap-3">
-        <!-- Theme Toggle -->
-        <button 
-          @click="themeStore.toggleTheme"
-          aria-label="Toggle theme"
-          class="w-8 h-8 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-light)] flex items-center justify-center text-[var(--text-primary)] hover:scale-110 transition-transform"
-        >
-          <span class="material-symbols-outlined text-[18px]">
-            {{ themeStore.theme === 'dark' ? 'light_mode' : 'dark_mode' }}
-          </span>
-        </button>
-
-        <!-- Already Subscribed Button -->
-        <button 
-          @click="subscriptionStore.verifySubscriptionAndAccess"
-          class="flex items-center gap-2 bg-transparent text-[var(--text-primary)] border border-[#8B5CF6] px-4 py-1.5 rounded-[12px] text-[10px] font-black uppercase tracking-tight hover:bg-[#8B5CF6]/10 active:scale-95 transition-all"
-        >
-          <span class="material-symbols-outlined text-[13px] text-[#A78BFA]" style="font-variation-settings: 'FILL' 1">star</span>
-          Already Subscribed? Click Here
-        </button>
-
-        <button 
-          @click="scrollToPlans"
-          class="bg-[#8B5CF6] text-white px-4 py-1.5 rounded-[8px] text-[10px] font-black uppercase tracking-tight shadow-lg hover:brightness-110 active:scale-95 transition-all"
-        >
-          Get Started
-        </button>
-
-        <!-- Modern Board Dropdown -->
-        <div class="relative board-dropdown-container">
+      <div class="flex-grow-0 flex items-center justify-end ml-6">
+        <!-- Desktop Nav Controls -->
+        <div class="hidden md:flex items-center gap-5">
+          <!-- Theme Toggle -->
           <button 
-            @click.stop="isDropdownOpen = !isDropdownOpen"
-            aria-label="Select board or syllabus"
-            class="flex items-center gap-2 bg-[#8B5CF6] text-white px-2 sm:px-4 py-1.5 rounded-[8px] text-[10px] font-black uppercase tracking-tight transition-all duration-300 shadow-lg hover:brightness-110 active:scale-95"
+            @click="themeStore.toggleTheme"
+            aria-label="Toggle theme"
+            class="w-8 h-8 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-light)] flex items-center justify-center text-[var(--text-primary)] hover:scale-110 transition-transform"
           >
-            <span class="material-symbols-outlined text-[14px]">school</span>
-            <span class="hidden xs:inline">Board / Syllabus</span>
-            <span 
-              class="material-symbols-outlined text-[14px] transition-transform duration-300"
-              :class="{ 'rotate-180': isDropdownOpen }"
-            >
-              expand_more
+            <span class="material-symbols-outlined text-[18px]">
+              {{ themeStore.theme === 'dark' ? 'light_mode' : 'dark_mode' }}
             </span>
           </button>
 
-          <!-- Dropdown Menu -->
-          <Transition name="dropdown">
-            <div 
-              v-if="isDropdownOpen"
-              class="absolute top-full right-0 mt-2 w-40 bg-[var(--bg-card)] border border-[var(--border-light)] rounded-xl shadow-2xl overflow-hidden z-[100] backdrop-blur-xl"
+          <!-- Already Subscribed Button -->
+          <button 
+            @click="subscriptionStore.verifySubscriptionAndAccess"
+            class="flex items-center gap-2 bg-transparent text-[var(--text-primary)] border border-[#8B5CF6] px-4 py-1.5 rounded-[12px] text-[10px] font-black uppercase tracking-tight hover:bg-[#8B5CF6]/10 active:scale-95 transition-all"
+          >
+            <span class="material-symbols-outlined text-[13px] text-[#A78BFA]" style="font-variation-settings: 'FILL' 1">star</span>
+            Already Subscribed? Click Here
+          </button>
+
+          <button 
+            @click="scrollToPlans"
+            class="bg-[#8B5CF6] text-white px-4 py-1.5 rounded-[8px] text-[10px] font-black uppercase tracking-tight shadow-lg hover:brightness-110 active:scale-95 transition-all"
+          >
+            Get Started
+          </button>
+
+          <!-- Modern Board Dropdown -->
+          <div class="relative board-dropdown-container">
+            <button 
+              @click.stop="isDropdownOpen = !isDropdownOpen"
+              aria-label="Select board or syllabus"
+              class="flex items-center gap-2 bg-[#8B5CF6] text-white px-2 sm:px-4 py-1.5 rounded-[8px] text-[10px] font-black uppercase tracking-tight transition-all duration-300 shadow-lg hover:brightness-110 active:scale-95"
             >
-              <div class="p-1.5 flex flex-col gap-1">
-                <div 
-                  v-for="board in boards" 
-                  :key="board"
-                  @click="scrollToPlans"
-                  class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest text-[var(--text-primary)] hover:bg-[var(--accent-purple)]/10 transition-all duration-200 text-left cursor-pointer"
-                >
-                  {{ board }}
-                  <span class="material-symbols-outlined text-[14px] text-[var(--accent-purple)]">verified</span>
+              <span class="material-symbols-outlined text-[14px]">school</span>
+              <span class="hidden xs:inline">Board / Syllabus</span>
+              <span 
+                class="material-symbols-outlined text-[14px] transition-transform duration-300"
+                :class="{ 'rotate-180': isDropdownOpen }"
+              >
+                expand_more
+              </span>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <Transition name="dropdown">
+              <div 
+                v-if="isDropdownOpen"
+                class="absolute top-full right-0 mt-2 w-40 bg-[var(--bg-card)] border border-[var(--border-light)] rounded-xl shadow-2xl overflow-hidden z-[100] backdrop-blur-xl"
+              >
+                <div class="p-1.5 flex flex-col gap-1">
+                  <div 
+                    v-for="board in boards" 
+                    :key="board"
+                    @click="scrollToPlans"
+                    class="flex items-center justify-between w-full px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest text-[var(--text-primary)] hover:bg-[var(--accent-purple)]/10 transition-all duration-200 text-left cursor-pointer"
+                  >
+                    {{ board }}
+                    <span class="material-symbols-outlined text-[14px] text-[var(--accent-purple)]">verified</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Transition>
+            </Transition>
+          </div>
         </div>
+
+        <!-- Mobile Hamburger Menu Button -->
+        <button 
+          @click="toggleMobileMenu"
+          aria-label="Open menu" 
+          class="md:hidden flex items-center justify-center w-10 h-8 rounded-lg border border-[var(--text-primary)]/20 hover:bg-[var(--text-primary)]/5 active:scale-95 transition-all text-[var(--text-primary)]"
+        >
+          <span class="material-symbols-outlined text-[24px]">
+            {{ isMobileMenuOpen ? 'close' : 'menu' }}
+          </span>
+        </button>
       </div>
     </div>
+
+    <!-- Mobile Menu Drawer Dropdown -->
+    <Transition name="dropdown">
+      <div 
+        v-if="isMobileMenuOpen"
+        class="md:hidden absolute top-[52px] left-0 right-0 mx-4 mt-1.5 p-4 bg-[var(--bg-card)] border border-[var(--border-light)] rounded-2xl shadow-2xl flex flex-col gap-3 backdrop-blur-xl z-50 text-[var(--text-primary)]"
+      >
+        <!-- Syllabus options -->
+        <div class="flex flex-col gap-1.5 pb-2 border-b border-[var(--border-light)]">
+          <span class="text-[9px] font-black text-[var(--accent-purple)] uppercase tracking-wider pl-1">Syllabus / Board</span>
+          <div class="flex gap-2">
+            <button 
+              v-for="board in boards" 
+              :key="board"
+              @click="scrollToPlans(); isMobileMenuOpen = false"
+              class="flex-1 py-2 px-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] text-[10px] font-bold text-[var(--text-primary)] uppercase flex items-center justify-between"
+            >
+              {{ board }}
+              <span class="material-symbols-outlined text-[13px] text-[var(--accent-purple)]">verified</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-2">
+          <!-- Already Subscribed -->
+          <button 
+            @click="subscriptionStore.verifySubscriptionAndAccess(); isMobileMenuOpen = false"
+            class="w-full flex items-center justify-center gap-2 bg-transparent text-[var(--text-primary)] border border-[#8B5CF6] py-2 rounded-xl text-[10px] font-black uppercase tracking-tight hover:bg-[#8B5CF6]/10 active:scale-95 transition-all"
+          >
+            <span class="material-symbols-outlined text-[13px] text-[#A78BFA]" style="font-variation-settings: 'FILL' 1">star</span>
+            Already Subscribed? Click Here
+          </button>
+
+          <div class="flex gap-2">
+            <!-- Theme Switcher -->
+            <button 
+              @click="themeStore.toggleTheme(); isMobileMenuOpen = false"
+              class="flex-1 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-light)] flex items-center justify-center gap-2 text-[10px] font-black uppercase text-[var(--text-primary)]"
+            >
+              <span class="material-symbols-outlined text-[14px]">
+                {{ themeStore.theme === 'dark' ? 'light_mode' : 'dark_mode' }}
+              </span>
+              Theme: {{ themeStore.theme === 'dark' ? 'Light' : 'Dark' }}
+            </button>
+
+            <!-- Get Started -->
+            <button 
+              @click="scrollToPlans(); isMobileMenuOpen = false"
+              class="flex-1 bg-[#8B5CF6] text-white py-2 rounded-xl text-[10px] font-black uppercase tracking-tight shadow-md flex items-center justify-center"
+            >
+              Get Started
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </header>
 </template>
 

@@ -6,10 +6,10 @@ export const pricingPlans = [
     price: '₹999',
     features: [
       { text: 'All Academic Subjects', included: true },
-      { text: 'Recorded Classes', included: false },
-      { text: 'Study Materials', included: false },
-      { text: 'Tests & Assessments', included: false },
+      { text: 'Study Materials', included: true },
       { text: 'Spoken English', included: false },
+      { text: 'Recorded Classes', included: false },
+      { text: 'Tests & Assessments', included: false },
       { text: 'Future Skills Access', included: false }
     ]
   },
@@ -20,10 +20,10 @@ export const pricingPlans = [
     price: '₹1,499',
     features: [
       { text: 'All Academic Subjects', included: true },
-      { text: 'Recorded Classes', included: true },
       { text: 'Study Materials', included: true },
-      { text: 'Tests & Assessments', included: false },
       { text: 'Spoken English', included: false },
+      { text: 'Recorded Classes', included: false },
+      { text: 'Tests & Assessments', included: false },
       { text: 'Future Skills Access', included: false }
     ]
   },
@@ -34,11 +34,12 @@ export const pricingPlans = [
     price: '₹1,999',
     features: [
       { text: 'All Academic Subjects', included: true },
-      { text: 'Recorded Classes', included: true },
       { text: 'Study Materials', included: true },
-      { text: 'Tests & Assessments', included: true },
       { text: 'Spoken English', included: true },
+      { text: 'Recorded Classes', included: true },
+      { text: 'Tests & Assessments', included: true },
       { text: 'Future Skills Access', included: true }
     ]
   }
 ]
+

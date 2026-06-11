@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useSubscriptionStore } from '../../stores/subscription'
+import { useThemeStore } from '../../stores/theme'
 
 const props = defineProps({
   plan: {
@@ -10,6 +11,7 @@ const props = defineProps({
 })
 
 const subscriptionStore = useSubscriptionStore()
+const themeStore = useThemeStore()
 
 const isBestValue = (id) => id === '14months'
 const isSelected = computed(() => subscriptionStore.selectedPlan === props.plan.id)
@@ -39,51 +41,47 @@ const handleClick = () => {
   <div 
     :id="'plan-' + plan.id"
     :class="[
-      'pricing-plan-card relative flex flex-col rounded-[16px] border h-full overflow-hidden transition-all duration-300 shadow-xl group/card bg-[var(--bg-card)] w-full max-w-[300px] md:max-w-none mx-auto',
-      isMobile && isSelected
-        ? (isBestValue(plan.id) 
-            ? 'selected-card-best border-[#F5A623] border-[3px]' 
-            : 'selected-card-standard border-[#a855f7] border-[3px]')
-        : (isBestValue(plan.id) 
-            ? 'best-value-card border-[#F5A623] border-[3px]' 
-            : 'border-[var(--border-light)] hover:border-[#7B2FBE]/40')
+      'pricing-plan-card relative flex flex-col rounded-[16px] md:rounded-[20px] border h-full transition-all duration-300 shadow-xl group/card bg-[var(--bg-card)] w-full mx-auto',
+      isBestValue(plan.id) 
+        ? 'best-value-card border-[#FBBF24] border-[1.5px] md:border-[2.5px] shadow-[0_8px_30px_rgba(245,166,35,0.1)]' 
+        : 'border-[rgba(139,92,246,0.25)] md:border-[var(--border-light)] hover:border-[#7B2FBE]/40 shadow-[0_8px_30px_rgba(0,0,0,0.05)]'
     ]"
+    :style="{
+      background: themeStore.theme === 'dark' 
+        ? (isBestValue(plan.id) ? 'rgba(30, 20, 50, 0.6)' : 'rgba(20, 10, 40, 0.45)')
+        : '#ffffff'
+    }"
   >
+    <!-- Best Value Badge — outside overflow-hidden container so it's always fully visible -->
+    <div 
+      v-if="isBestValue(plan.id)" 
+      class="absolute -top-4 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap"
+    >
+      <span class="best-value-pill inline-flex items-center gap-1 bg-gradient-to-r from-amber-500 via-[#FBBF24] to-amber-500 text-black text-[9px] md:text-[11px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest border border-amber-200/50">
+        ⭐ BEST VALUE ⭐
+      </span>
+    </div>
     <!-- Top Section (Price & CTA) -->
-    <div class="flex flex-col p-5 pb-3 md:p-2.5 md:pb-2 shrink-0 relative overflow-hidden text-center">
+    <div class="flex flex-col p-4 pb-3 md:p-2.5 md:pb-2 shrink-0 relative rounded-t-[16px] md:rounded-t-[20px] overflow-hidden text-center">
       <!-- Background Gradients -->
       <div 
         v-if="!isBestValue(plan.id)" 
-        class="price-overlay absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[#7B2FBE]/50 via-[#7B2FBE]/10 to-transparent pointer-events-none"
+        class="price-overlay absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-[#7B2FBE]/20 via-[#7B2FBE]/3 to-transparent pointer-events-none"
       ></div>
       <div 
         v-if="isBestValue(plan.id)" 
-        class="price-overlay absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[#F5A623]/40 via-[#F5A623]/10 to-transparent pointer-events-none"
+        class="price-overlay absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-[#F5A623]/25 via-[#F5A623]/3 to-transparent pointer-events-none"
       ></div>
 
-      <!-- Best Value Badge (Image Style) -->
-      <div 
-        v-if="isBestValue(plan.id)" 
-        class="best-value-badge absolute top-0 right-0 bg-[#F5A623] text-black text-[10px] md:text-[9px] font-black px-3.5 py-1.5 md:px-3 md:py-1 rounded-bl-[12px] md:rounded-bl-[10px] uppercase tracking-tighter shadow-lg z-20"
-      >
-        BEST VALUE
-      </div>
-
-      <!-- Selected State Indicator for Mobile -->
-      <div 
-        v-if="isMobile && isSelected"
-        class="absolute top-2 left-2 z-20 flex items-center justify-center w-5 h-5 rounded-full shadow-md"
-        :class="isBestValue(plan.id) ? 'bg-[#F5A623] text-black' : 'bg-[#a855f7] text-white'"
-      >
-        <span class="material-symbols-outlined text-[14px] font-black">check</span>
-      </div>
+      <!-- Best Value top space placeholder so content doesn't overlap the floating badge -->
+      <div v-if="isBestValue(plan.id)" class="h-2 shrink-0"></div>
 
       <!-- Plan Name -->
-      <div class="plan-name-wrapper flex flex-col items-center mb-1 md:mb-0.5 relative z-10">
+      <div class="plan-name-wrapper flex flex-col items-center mb-1.5 md:mb-0.5 mt-1 relative z-10">
         <h4 
           :class="[
-            'text-[15px] md:text-[12px] font-black tracking-tight',
-            isBestValue(plan.id) ? 'text-[#F5A623]' : 'text-[var(--text-primary)]'
+            'text-[9px] md:text-[11px] font-black tracking-widest uppercase',
+            isBestValue(plan.id) ? 'text-[#FBBF24]' : 'text-[#A855F7] md:text-[var(--text-primary)]'
           ]"
         >
           {{ plan.durationName }} Plan
@@ -91,11 +89,13 @@ const handleClick = () => {
       </div>
 
       <!-- Price -->
-      <div class="flex items-center justify-center gap-1 mb-2 md:mb-1 relative z-10">
+      <div class="flex items-center justify-center gap-0.5 mb-3 md:mb-1 relative z-10">
         <span 
           :class="[
-            'text-[32px] md:text-[28px] font-black leading-none tracking-tighter',
-            isBestValue(plan.id) ? 'text-[#F5A623]' : 'text-[var(--text-primary)]'
+            'text-[22px] md:text-[30px] font-black leading-none tracking-tighter',
+            themeStore.theme === 'dark'
+              ? (isBestValue(plan.id) ? 'text-[#FBBF24]' : 'text-white')
+              : (isBestValue(plan.id) ? 'text-[#D97706]' : 'text-[var(--text-primary)]')
           ]"
         >
           {{ plan.price }}
@@ -106,8 +106,8 @@ const handleClick = () => {
       <button 
         @click="handleClick"
         :class="[
-          'cta-button w-full py-2.5 md:py-1.5 text-[11px] md:text-[9px] font-black tracking-widest transition-all duration-300 relative z-10 border border-transparent shadow-xl rounded-full overflow-hidden',
-          !isBestValue(plan.id) ? 'bg-[#9333ea] text-white hover:shadow-[#9333ea]/50' : 'bg-[#F5A623] text-black hover:shadow-[#F5A623]/50'
+          'cta-button w-full py-2.5 md:py-2 text-[8px] md:text-[9.5px] font-black tracking-widest transition-all duration-300 relative z-10 border border-transparent shadow-lg rounded-full overflow-hidden',
+          !isBestValue(plan.id) ? 'bg-[#8B5CF6] text-white hover:bg-[#7c4ee6]' : 'bg-[#FBBF24] text-black hover:bg-[#f5b315]'
         ]"
       >
         SUBSCRIBE NOW
@@ -117,53 +117,45 @@ const handleClick = () => {
     </div>
 
     <!-- Bottom Section (Features) -->
-    <div class="flex flex-col flex-grow min-h-0 p-5 pt-2 pb-6 md:p-2 md:pt-1 md:pb-4">
-      <ul class="grid grid-cols-1 gap-y-2.5 md:grid-cols-2 md:gap-x-3 md:gap-y-2">
+    <div class="flex flex-col flex-grow min-h-0 p-4 pt-3 pb-5 md:p-2.5 md:pt-1 md:pb-3">
+      <ul class="grid grid-cols-2 gap-x-3 gap-y-2.5 md:gap-x-4 md:gap-y-1.5">
         <li 
-          v-for="(feature, idx) in (isMobile && !isExpanded ? plan.features.slice(0, 3) : plan.features)" 
+          v-for="(feature, idx) in plan.features" 
           :key="idx" 
-          class="flex items-center gap-2.5 md:gap-1.5"
+          class="flex items-center gap-1.5 md:gap-2"
         >
-          <span 
+          <div 
             v-if="feature.included"
-            :class="[
-              'material-symbols-outlined text-[15px] md:text-[12px] font-bold',
-              isBestValue(plan.id) ? 'text-[#F5A623]' : 'text-green-500'
-            ]"
+            class="w-3.5 h-3.5 md:w-4.5 md:h-4.5 rounded-full bg-green-500/10 flex items-center justify-center shrink-0 border border-green-500/20"
           >
-            check
-          </span>
-          <span 
+            <span class="material-symbols-outlined text-[8px] md:text-[10px] font-bold text-green-500">
+              check
+            </span>
+          </div>
+          <div 
             v-else
-            class="material-symbols-outlined text-[15px] md:text-[12px] font-bold text-red-500/80"
+            class="w-3.5 h-3.5 md:w-4.5 md:h-4.5 rounded-full bg-red-500/10 flex items-center justify-center shrink-0 border border-red-500/20"
           >
-            close
-          </span>
+            <span class="material-symbols-outlined text-[8px] md:text-[10px] font-bold text-red-500">
+              close
+            </span>
+          </div>
           <span 
             :class="[
-              'text-[11px] md:text-[8px] font-bold leading-none truncate',
-              !feature.included ? 'text-[var(--text-secondary)] opacity-30' : 'text-[var(--text-secondary)]'
+              'text-[8px] md:text-[9.5px] font-bold leading-none truncate',
+              themeStore.theme === 'dark'
+                ? (feature.included ? 'text-white/90' : 'text-red-400/80')
+                : (feature.included ? 'text-[var(--text-primary)]' : 'text-red-500/90')
             ]"
           >
             {{ feature.text }}
           </span>
         </li>
       </ul>
-
-      <!-- Show All Features Toggle for Mobile -->
-      <button 
-        v-if="isMobile && plan.features.length > 3" 
-        @click="isExpanded = !isExpanded" 
-        class="mt-4 text-[10px] font-black uppercase tracking-wider text-[var(--accent-purple)] flex items-center justify-center gap-1 mx-auto focus:outline-none"
-      >
-        {{ isExpanded ? 'Hide Details' : 'Show All Features' }}
-        <span class="material-symbols-outlined text-[14px] transition-transform duration-300" :class="{ 'rotate-180': isExpanded }">
-          keyboard_arrow_down
-        </span>
-      </button>
     </div>
   </div>
 </template>
+
 
 
 <style scoped>
@@ -174,6 +166,22 @@ const handleClick = () => {
   50% {
     filter: drop-shadow(0 0 20px rgba(245, 166, 35, 0.65));
   }
+}
+
+@keyframes bestValueGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(245, 166, 35, 0.5), 0 0 20px rgba(245, 166, 35, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(245, 166, 35, 0.9), 0 0 40px rgba(245, 166, 35, 0.4);
+    transform: scale(1.06);
+  }
+}
+
+.best-value-pill {
+  animation: bestValueGlow 2s ease-in-out infinite;
+  transform-origin: center;
 }
 
 @keyframes buttonShineAnimation {

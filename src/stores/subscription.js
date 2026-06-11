@@ -114,6 +114,24 @@ export const useSubscriptionStore = defineStore('subscription', {
     subscriptionStatus: getUserFromLocalStorage().isSubscribed ? 'active' : null
   }),
 
+  getters: {
+    selectedProductObj: (state) => {
+      if (!state.selectedPlan) return null
+      
+      // Map the string plan ID to the backend's expected product object
+      switch (state.selectedPlan) {
+        case '3months':
+          return { id: 'prod-3m', amount: 999 }
+        case '6months':
+          return { id: 'prod-6m', amount: 1499 }
+        case '14months':
+          return { id: 'prod-14m', amount: 1999 }
+        default:
+          return null
+      }
+    }
+  },
+
   actions: {
 
     // Helper to set error with auto-dismiss after 5 seconds

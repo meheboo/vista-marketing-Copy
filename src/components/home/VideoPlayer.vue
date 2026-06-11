@@ -241,7 +241,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Stats Bar -->
-    <div class="stats-bar flex items-center justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-[12px] px-5 py-2.5 shrink-0 shadow-lg">
+    <div class="stats-bar hidden md:flex items-center justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-[12px] px-5 py-2.5 shrink-0 shadow-lg">
       <div v-for="stat in stats" :key="stat.line1" class="flex items-center gap-2 group">
         <div class="w-7 h-7 rounded-full bg-[var(--bg-main)] border border-[var(--border-light)] flex items-center justify-center group-hover:scale-110 transition-transform">
           <span class="material-symbols-outlined text-[18px] text-[var(--accent-purple)]" style="font-variation-settings: 'FILL' 1">{{ stat.icon }}</span>

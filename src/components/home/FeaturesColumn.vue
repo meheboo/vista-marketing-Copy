@@ -95,6 +95,14 @@ const features = [
     icon: "palette",
     bg: "#EAB308", // Yellow
   },
+  {
+    title: "& MANY MORE",
+    category: "Future Skills",
+    desc: "Future Skills for\na Bright Future",
+    description: "Future Skills for a Bright Future",
+    icon: "more_horiz",
+    bg: "#3B2D54", // Deep Purple-Grey
+  }
 ]
 </script>
 
@@ -112,8 +120,8 @@ const features = [
       <div class="h-px flex-1 max-w-[40px]" style="background: linear-gradient(90deg, rgba(168, 85, 247, 0.7), transparent)"></div>
     </div>
 
-    <!-- 3x3 Grid with Flip effect -->
-    <div class="grid grid-cols-3 md:grid-rows-3 gap-2 flex-grow min-h-0 perspective-container">
+    <!-- 2x5 Grid on mobile, 3x3 Grid on desktop -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 flex-grow min-h-0 perspective-container">
       <div 
         v-for="f in features" 
         :key="f.title"
@@ -189,7 +197,7 @@ const features = [
                   :class="themeStore.theme === 'dark' ? 'text-white' : 'text-gray-900'">{{ f.title }}</h3>
               <span class="text-[9px] font-black uppercase tracking-widest mt-1" :style="{ color: f.bg }">{{ f.category }}</span>
             </div>
-            <div class="w-10 h-px my-2" :class="themeStore.theme === 'dark' ? 'bg-white/20' : 'bg-gray-200'"></div>
+            <div class="w-10 h-px my-1 md:my-2" :class="themeStore.theme === 'dark' ? 'bg-white/20' : 'bg-gray-200'"></div>
             <p class="text-[8px] leading-[1.4] font-bold px-2"
                :class="themeStore.theme === 'dark' ? 'text-white/80' : 'text-gray-700'">{{ f.description }}</p>
           </div>
@@ -268,17 +276,17 @@ const features = [
     box-shadow: 0 0 15px var(--card-glow-shadow), inset 0 0 10px rgba(255,255,255,0.05) !important;
   }
 
-  .grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important;
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
   }
   
   /* Keep flip working — scale down the cards */
   .flip-card {
-    min-height: 70px;
+    min-height: 76px;
   }
   
-  .feat-card h4 {
+  .feat-card h3 {
     font-size: 7.5px !important;
     line-height: 1.1 !important;
     margin-bottom: 2px !important;
@@ -308,7 +316,7 @@ const features = [
   }
 
   /* Scale down back face text for mobile */
-  .flip-back h4 {
+  .flip-back h3 {
     font-size: 8px !important;
   }
   
@@ -327,20 +335,20 @@ const features = [
 }
 
 @media (max-width: 480px) {
-  .grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 4px !important;
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
   }
   
   .flip-card {
-    min-height: 62px;
+    min-height: 68px;
   }
   
   .flip-front {
     padding: 4px 2px !important;
   }
   
-  .feat-card h4 {
+  .feat-card h3 {
     font-size: 7px !important;
   }
   
