@@ -73,6 +73,17 @@ const switchTo14Months = () => {
   store.setSelectedPlan('14months')
   store.openModal('mobile')
 }
+
+const redirectToStudentPortal = () => {
+  const authData = localStorage.getItem('vista-auth')
+  const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com/login'
+  if (authData) {
+    const separator = baseUrl.endsWith('/') ? '?' : '/?'
+    window.location.href = `${baseUrl}${separator}auth=${encodeURIComponent(authData)}`
+  } else {
+    window.location.href = baseUrl
+  }
+}
 </script>
 
 <template>
@@ -283,14 +294,14 @@ const switchTo14Months = () => {
         <p class="text-[14px] text-[var(--text-secondary)] mb-8">
           {{ store.error ? store.error : 'This mobile number has an active subscription plan. You can continue learning on our course platform.' }}
         </p>
-        <a 
+        <button 
           v-if="!store.error"
-          href="https://www.student.vistaslearning.com/guest/"
+          @click="redirectToStudentPortal"
           class="w-full py-4 bg-[var(--accent-purple)] text-white font-black uppercase tracking-widest rounded-xl hover:brightness-110 shadow-lg transition-all flex items-center justify-center gap-2"
         >
-          Go to Course Signup
+          Go to Dashboard
           <span class="material-symbols-outlined text-[18px]">open_in_new</span>
-        </a>
+        </button>
         <button 
           v-else
           @click="handleClose"
