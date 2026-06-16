@@ -37,4 +37,13 @@ describe('Theme Store', () => {
     expect(store.theme).toBe('light')
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
   })
+
+  it('initializes with default dark theme when localStorage is empty', () => {
+    localStorage.removeItem('theme')
+    const store = useThemeStore()
+    
+    store.initTheme()
+    expect(store.theme).toBe('dark')
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+  })
 })

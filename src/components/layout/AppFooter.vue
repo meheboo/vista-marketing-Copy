@@ -1,21 +1,18 @@
 <template>
-  <footer class="h-[36px] min-h-[36px] px-6 flex items-center justify-center bg-transparent">
-    <div class="flex items-center gap-12 text-[#94A3B8] text-[10px] font-bold uppercase tracking-widest">
-      <div class="flex items-center gap-2 group transition-colors hover:text-white">
-        <span class="material-symbols-outlined text-[14px] text-[#7C3AED]">lock</span>
-        Secure Payments
-      </div>
-      <div class="flex items-center gap-2 group transition-colors hover:text-white">
-        <span class="material-symbols-outlined text-[14px] text-[#7C3AED]">devices</span>
-        Access on Mobile, Tablet & TV
-      </div>
-      <div class="flex items-center gap-2 group transition-colors hover:text-white">
-        <span class="material-symbols-outlined text-[14px] text-[#7C3AED]">support_agent</span>
-        24x7 Learning Support
-      </div>
+  <footer class="w-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[var(--text-primary)]/60 border-t border-[var(--border-light)] bg-[var(--bg-main)]/80 backdrop-blur-md z-40 mt-auto">
+    <div class="flex items-center gap-4 mb-2 sm:mb-0">
+      <a href="https://vistaslearning.com/terms" target="_blank" class="hover:text-[var(--accent-purple)] transition-colors font-medium">Terms & Conditions</a>
+      <span class="opacity-50">|</span>
+      <span class="font-medium">Version: {{ appVersion }}</span>
+    </div>
+    <div class="flex items-center font-medium">
+      <span>&copy; {{ currentYear }}, Vista's Learning. All rights reserved.</span>
     </div>
   </footer>
 </template>
 
 <script setup>
+import packageJson from '../../../package.json'
+const appVersion = packageJson.version
+const currentYear = new Date().getFullYear()
 </script>
