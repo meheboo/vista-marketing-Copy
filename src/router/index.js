@@ -33,6 +33,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/payment-status',
+      name: 'payment-status',
+      component: defineAsyncComponent(() => import('../views/PaymentStatusView.vue')),
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       redirect: '/'

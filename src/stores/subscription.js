@@ -121,7 +121,32 @@ export const useSubscriptionStore = defineStore('subscription', {
       // Map the string plan ID to the backend's expected product object
       switch (state.selectedPlan) {
         case '3months':
-          return { id: 'prod-3m', amount: 999 }
+          return {
+            "idProduct": 93,
+            "idProductGroup": 51,
+            "idProductLine": 11,
+            "ageGroup": "10-20",
+            "productName": "Student Plan",
+            "productCd": "AD_FREE_SUBSCRIPTION",
+            "extraCurrCategory": "NA",
+            "batchSize": 0,
+            "idProductPricing": 8,
+            "promoText": "Student plan",
+            "planDescription": "offering",
+            "idProductAmount": 8,
+            "amount": 1.0,
+            "oldAmount": null,
+            "amountCode": "ONE",
+            "amountName": "1.0",
+            "idProductDuration": 5,
+            "duration": 1,
+            "durationCode": "One Day",
+            "durationName": "One Day",
+            "couponCode": null,
+            "iosEnabled": null,
+            "isVisible": true,
+            "activeFlag": true
+          }
         case '6months':
           return { id: 'prod-6m', amount: 1499 }
         case '14months':
@@ -431,6 +456,12 @@ export const useSubscriptionStore = defineStore('subscription', {
           const form = document.createElement('form')
           form.method = 'POST'
           form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
+
+          let domainString = ''
+          if (window.location.hostname.includes('vistaslearning.com')) {
+            domainString = ' domain=.vistaslearning.com;'
+          }
+          document.cookie = `marketing_return_url=${encodeURIComponent(window.location.origin + '/payment-status')};${domainString} path=/; max-age=3600`
 
           Object.entries(params).forEach(([key, value]) => {
             const input = document.createElement('input')
