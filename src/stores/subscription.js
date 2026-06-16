@@ -13,7 +13,8 @@ import {
   clearUserFromLocalStorage,
   getUserFromLocalStorage,
   isLoggedIn,
-  isSubscribed
+  isSubscribed,
+  isTokenExpired
 } from '../services/storage'
 
 const JAVA_API = 'https://api-prod.vistaslearning.com'
@@ -173,10 +174,56 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     // ─── Modal helpers ──────────────────────────────────────────────
 
-    openModal(type, planId = null) {
-      this.currentModal = type
+    async openModal(type, planId = null) {
       if (planId) this.selectedPlan = planId
       this.error = null
+
+      // If user is already logged in, skip the mobile verification modal and check subscription
+      if (type === 'mobile' && this.accessToken) {
+        if (isTokenExpired(this.accessToken)) {
+          this.logout()
+        } else {
+          this.loading = true
+          try {
+            const res = await fetch(
+              `${JAVA_API}/api/v1/subscription/user-subscription-postlogin?userSurId=${this.userData.userSurId}`,
+              {
+                headers: {
+                  'Authorization': `Bearer ${this.accessToken}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            )
+            const data = await res.json()
+            const subFlag = data.data
+            const alreadySubscribed = subFlag === true || (subFlag && subFlag.subscribedFlag === true)
+
+            if (alreadySubscribed) {
+              const auth = getUserFromLocalStorage()
+              auth.isSubscribed = true
+              auth.subscriptionFlag = subFlag
+              if (auth.userData) {
+                auth.userData.subscriptionFlag = subFlag
+              }
+              localStorage.setItem('vista-auth', JSON.stringify(auth))
+
+              this.subscriptionStatus = 'active'
+              this.currentModal = 'already_subscribed'
+              this.loading = false
+              return
+            }
+          } catch (e) {
+            console.error('Verify status on checkout open fail:', e)
+          } finally {
+            this.loading = false
+          }
+
+          this.initiateCheckoutPayment(this.accessToken)
+          return
+        }
+      }
+
+      this.currentModal = type
       if (type === 'terms') this.termsAccepted = false
     },
 
@@ -249,9 +296,121 @@ export const useSubscriptionStore = defineStore('subscription', {
       this.subscriptionStatus = null
     },
 
+    // ─── Direct Checkout Initiation (Bypassing OTP if Logged In) ─────
+
+    async initiateCheckoutPayment(token) {
+      this.loading = true
+      try {
+        if (!this.selectedProductObj) {
+          this.setError('Plan details not found. Please try again.')
+          this.loading = false
+          return
+        }
+
+        const payRes = await fetch(
+          'https://api-prod.vistaslearning.com/api/v2/subscription/user-newsubscription',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(this.selectedProductObj)
+          }
+        )
+
+        const payData = await payRes.json()
+
+        if (!payRes.ok || !payData.data) {
+          this.setError(payData.message || 'Payment initiation failed. Please try again.')
+          this.loading = false
+          return
+        }
+
+        const params = payData.data.paymentParameters
+
+        const form = document.createElement('form')
+        form.method = 'POST'
+        form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
+
+        let domainString = ''
+        if (window.location.hostname.includes('vistaslearning.com')) {
+          domainString = ' domain=.vistaslearning.com;'
+        }
+        document.cookie = `marketing_return_url=${encodeURIComponent(window.location.origin + '/payment-status')};${domainString} path=/; max-age=3600`
+
+        Object.entries(params).forEach(([key, value]) => {
+          const input = document.createElement('input')
+          input.type = 'hidden'
+          input.name = key
+          input.value = value
+          form.appendChild(input)
+        })
+
+        document.body.appendChild(form)
+
+        const hasCallbackUrl = Object.keys(params).some(
+          (key) => key.toUpperCase() === 'CALLBACK_URL'
+        )
+
+        if (!hasCallbackUrl) {
+          const returnInput = document.createElement('input')
+          returnInput.type = 'hidden'
+          returnInput.name = 'CALLBACK_URL'
+          returnInput.value = window.location.origin + '/payment-callback'
+          form.appendChild(returnInput)
+        }
+
+        form.submit()
+
+      } catch (err) {
+        console.error('Payment initiation error:', err)
+        this.setError('Payment initiation failed. Please try again.')
+        this.loading = false
+      }
+    },
+
     // ─── Verify subscription for already-logged-in users ─────────────
 
     async verifySubscriptionAndAccess() {
+      if (this.accessToken) {
+        if (isTokenExpired(this.accessToken)) {
+          this.logout()
+        } else {
+          this.loading = true
+          try {
+            const res = await fetch(
+              `${JAVA_API}/api/v1/subscription/user-subscription-postlogin?userSurId=${this.userData.userSurId}`,
+              {
+                headers: {
+                  'Authorization': `Bearer ${this.accessToken}`,
+                  'Content-Type': 'application/json'
+                }
+              }
+            )
+            const data = await res.json()
+            const subFlag = data.data
+            const alreadySubscribed =
+              subFlag === true ||
+              (subFlag && subFlag.subscribedFlag === true)
+
+            if (alreadySubscribed) {
+              this.subscriptionStatus = 'active'
+              this.showToast('Subscription Verified!')
+              this.openModal('already_subscribed')
+            } else {
+              this.openModal('already_subscribed')
+              this.setError('No active subscription found. Please complete payment.')
+            }
+          } catch (e) {
+            this.setError('Verification failed. Please try again.')
+          } finally {
+            this.loading = false
+          }
+          return
+        }
+      }
+
       this.isStatusChecking = true
       this.openModal('mobile')
     },
@@ -421,77 +580,7 @@ export const useSubscriptionStore = defineStore('subscription', {
           return
         }
 
-        try {
-          const auth = getUserFromLocalStorage()
-          const token = auth.accessToken
-
-          if (!this.selectedProductObj) {
-            this.setError('Plan details not found. Please try again.')
-            this.loading = false
-            return
-          }
-
-          const payRes = await fetch(
-            'https://api-prod.vistaslearning.com/api/v2/subscription/user-newsubscription',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-              },
-              body: JSON.stringify(this.selectedProductObj)
-            }
-          )
-
-          const payData = await payRes.json()
-
-          if (!payRes.ok || !payData.data) {
-            this.setError(payData.message || 'Payment initiation failed. Please try again.')
-            this.loading = false
-            return
-          }
-
-          const params = payData.data.paymentParameters
-
-          const form = document.createElement('form')
-          form.method = 'POST'
-          form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
-
-          let domainString = ''
-          if (window.location.hostname.includes('vistaslearning.com')) {
-            domainString = ' domain=.vistaslearning.com;'
-          }
-          document.cookie = `marketing_return_url=${encodeURIComponent(window.location.origin + '/payment-status')};${domainString} path=/; max-age=3600`
-
-          Object.entries(params).forEach(([key, value]) => {
-            const input = document.createElement('input')
-            input.type = 'hidden'
-            input.name = key
-            input.value = value
-            form.appendChild(input)
-          })
-
-          document.body.appendChild(form)
-
-          const hasCallbackUrl = Object.keys(params).some(
-            (key) => key.toUpperCase() === 'CALLBACK_URL'
-          )
-
-          if (!hasCallbackUrl) {
-            const returnInput = document.createElement('input')
-            returnInput.type = 'hidden'
-            returnInput.name = 'CALLBACK_URL'
-            returnInput.value = window.location.origin + '/payment-callback'
-            form.appendChild(returnInput)
-          }
-
-          form.submit()
-
-        } catch (err) {
-          console.error('Payment initiation error:', err)
-          this.setError('Payment initiation failed. Please try again.')
-          this.loading = false
-        }
+        await this.initiateCheckoutPayment(userData.accessToken)
 
       } catch (err) {
         console.error('Verify OTP error:', err)

@@ -54,7 +54,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     
     // Reset window location mock
     delete window.location
-    window.location = { href: '' }
+    window.location = { href: '', hostname: 'localhost' }
   })
 
   afterEach(() => {
@@ -79,6 +79,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
 
   it('opens and closes modals correctly', () => {
     const store = useSubscriptionStore()
+    store.accessToken = null // Clear token to prevent auto-checkout bypass in test
     store.openModal('mobile', '6months')
     expect(store.currentModal).toBe('mobile')
     expect(store.selectedPlan).toBe('6months')
@@ -208,7 +209,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
     store.isExistingUser = true
-    store.selectedProductObj = { id: 'prod-14m', amount: 1999 }
+    store.selectedPlan = '14months'
     
     const mockUserData = { accessToken: 'new-session-token', subscriptionFlag: false }
     api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
@@ -272,7 +273,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.isExistingUser = false
     store.mobileNumber = '9876543210'
     store.userName = 'Jane Doe'
-    store.selectedProductObj = { id: 'prod-14m', amount: 1999 }
+    store.selectedPlan = '14months'
 
     api.verifyOtpNewUser.mockResolvedValue({ data: true })
     api.registerNewUser.mockResolvedValue({

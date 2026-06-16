@@ -79,6 +79,10 @@ const redirectToStudentPortal = () => {
   const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com/login'
   if (authData) {
     const separator = baseUrl.endsWith('/') ? '?' : '/?'
+    
+    // Clear local storage for marketing app before redirecting
+    store.logout()
+    
     window.location.href = `${baseUrl}${separator}auth=${encodeURIComponent(authData)}`
   } else {
     window.location.href = baseUrl

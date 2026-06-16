@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeStore } from '../stores/theme'
-import { getUserFromLocalStorage } from '../services/storage'
+import { getUserFromLocalStorage, clearUserFromLocalStorage } from '../services/storage'
 
 const route = useRoute()
 const router = useRouter()
@@ -51,6 +51,7 @@ async function verifySubscription() {
     if (isSubscribed) {
       // Update localStorage with subscription status
       auth.isSubscribed = true
+      auth.subscriptionFlag = subFlag
       auth.userData.subscriptionFlag = subFlag
       localStorage.setItem('vista-auth', JSON.stringify(auth))
 
@@ -77,6 +78,10 @@ function startCountdown() {
       if (authData) {
         const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com/login'
         const separator = baseUrl.endsWith('/') ? '?' : '/?'
+        
+        // Clear local storage for marketing app before redirecting
+        clearUserFromLocalStorage()
+        
         window.location.href = `${baseUrl}${separator}auth=${encodeURIComponent(authData)}`
       } else {
         router.push({ name: 'home' })
