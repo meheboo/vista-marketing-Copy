@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import AppNavbar from './components/layout/AppNavbar.vue'
+import AppFooter from './components/layout/AppFooter.vue'
 import { useThemeStore } from './stores/theme'
 
 const themeStore = useThemeStore()
@@ -14,8 +15,9 @@ onMounted(() => {
 <template>
   <div class="app-container font-sans antialiased">
     <AppNavbar />
-    <main class="flex-grow min-h-0 relative overflow-hidden">
+    <main class="flex-grow min-h-0 relative overflow-hidden flex flex-col">
       <RouterView />
+      <AppFooter class="shrink-0" />
     </main>
   </div>
 </template>

@@ -28,7 +28,8 @@ vi.mock('../../services/storage', () => ({
     mockStorage.isSubscribed = false
   }),
   isLoggedIn: vi.fn(() => !!mockStorage.accessToken),
-  isSubscribed: vi.fn(() => !!mockStorage.isSubscribed)
+  isSubscribed: vi.fn(() => !!mockStorage.isSubscribed),
+  isTokenExpired: vi.fn(() => false)
 }))
 
 // Mock API services
@@ -98,6 +99,52 @@ describe('Subscription Store - Comprehensive Coverage', () => {
 
     store.closeModal()
     expect(store.otp).toEqual(['', '', '', '', '', ''])
+  })
+
+  it('sets OTP from paste correctly', () => {
+    const store = useSubscriptionStore()
+    store.setOtpFromPaste(['1', '2', '3', '4', '5', '6'])
+    expect(store.otp).toEqual(['1', '2', '3', '4', '5', '6'])
+  })
+
+  it('sets selected plan correctly', () => {
+    const store = useSubscriptionStore()
+    store.setSelectedPlan('3months')
+    expect(store.selectedPlan).toBe('3months')
+  })
+
+  it('toggles terms accepted correctly', () => {
+    const store = useSubscriptionStore()
+    expect(store.termsAccepted).toBe(false)
+    store.toggleTermsAccepted()
+    expect(store.termsAccepted).toBe(true)
+  })
+
+  it('triggers validation correctly and resets terms error', () => {
+    const store = useSubscriptionStore()
+    const mockScrollIntoView = vi.fn()
+    document.body.innerHTML = '<div class="pricing-shell"></div>'
+    document.querySelector('.pricing-shell').scrollIntoView = mockScrollIntoView
+
+    store.triggerValidation()
+    expect(store.termsError).toBe(true)
+    expect(store.currentModal).toBe('terms')
+    expect(mockScrollIntoView).toHaveBeenCalled()
+    
+    vi.advanceTimersByTime(3000)
+    expect(store.termsError).toBe(false)
+  })
+
+  it('handles plan selection correctly', () => {
+    const store = useSubscriptionStore()
+    store.accessToken = null
+    store.handlePlanSelect('3months')
+    expect(store.selectedPlan).toBe('3months')
+    expect(store.currentModal).toBe('comparison')
+    
+    store.handlePlanSelect('14months')
+    expect(store.selectedPlan).toBe('14months')
+    expect(store.currentModal).toBe('mobile')
   })
 
   it('validates mobile number length before sending OTP', async () => {
@@ -176,6 +223,28 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     await store.sendOtp()
 
     expect(store.error).toBe('Server overloaded')
+  })
+
+  it('handles sendOtp failing with status false for existing user', async () => {
+    const store = useSubscriptionStore()
+    store.setUserName('John Doe')
+    store.setMobileNumber('9876543210')
+    api.checkMobileExists.mockResolvedValue({ data: true })
+    api.sendOtpExistingUser.mockResolvedValue({ status: false, message: 'Existing User OTP Failed' })
+
+    await store.sendOtp()
+    expect(store.error).toBe('Existing User OTP Failed')
+  })
+
+  it('handles sendOtp failing with status false for new user', async () => {
+    const store = useSubscriptionStore()
+    store.setUserName('John Doe')
+    store.setMobileNumber('9876543210')
+    api.checkMobileExists.mockResolvedValue({ data: false })
+    api.sendOtpNewUser.mockResolvedValue({ data: false, message: 'New User OTP Failed' })
+
+    await store.sendOtp()
+    expect(store.error).toBe('New User OTP Failed')
   })
 
   it('logs out and clears storage', () => {
@@ -432,5 +501,99 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     await store.verifyOtpAndCheckout()
 
     expect(store.error).toBe('Network Fail')
+  })
+
+  // initiateCheckoutPayment direct tests
+  it('fails initiateCheckoutPayment if selectedProductObj is null', async () => {
+    const store = useSubscriptionStore()
+    store.selectedPlan = null // selectedProductObj will be null
+    await store.initiateCheckoutPayment('token')
+    expect(store.error).toBe('Plan details not found. Please try again.')
+  })
+
+  it('fails initiateCheckoutPayment if fetch returns not ok', async () => {
+    const store = useSubscriptionStore()
+    store.selectedPlan = '14months'
+    
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ message: 'Payment initiation error from server' })
+    })
+
+    await store.initiateCheckoutPayment('token')
+    expect(store.error).toBe('Payment initiation error from server')
+  })
+
+  it('sets correct cookie domain for vistaslearning.com hostname during checkout', async () => {
+    const store = useSubscriptionStore()
+    store.selectedPlan = '14months'
+    
+    const originalHostname = window.location.hostname
+    window.location.hostname = 'vistaslearning.com'
+    window.location.origin = 'https://vistaslearning.com'
+    
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: { paymentParameters: { MID: 'test' } }
+      })
+    })
+
+    // intercept form submission
+    const submitSpy = vi.fn()
+    vi.spyOn(document, 'createElement').mockImplementation((tagName) => {
+      if (tagName === 'form') {
+        return { method: '', action: '', appendChild: vi.fn(), submit: submitSpy }
+      }
+      return { type: '', name: '', value: '' }
+    })
+    vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
+
+    let cookieSet = ''
+    const originalCookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')
+    Object.defineProperty(document, 'cookie', {
+      set: (val) => { cookieSet = val },
+      get: () => cookieSet,
+      configurable: true
+    })
+
+    await store.initiateCheckoutPayment('token')
+    
+    // Cookie should contain the domain string
+    expect(cookieSet).toContain('domain=.vistaslearning.com;')
+    
+    // Clean up
+    if (originalCookie) {
+      Object.defineProperty(document, 'cookie', originalCookie)
+    } else {
+      delete document.cookie
+    }
+    window.location.hostname = originalHostname
+    vi.restoreAllMocks()
+  })
+
+  it('handles verifySubscriptionAndAccess when logged in but token expired', async () => {
+    const store = useSubscriptionStore()
+    store.accessToken = 'expired-token'
+    storage.isTokenExpired = vi.fn(() => true)
+    
+    const logoutSpy = vi.spyOn(store, 'logout')
+    
+    await store.verifySubscriptionAndAccess()
+    
+    expect(logoutSpy).toHaveBeenCalled()
+    storage.isTokenExpired = vi.fn(() => false) // reset
+  })
+
+  it('handles verifySubscriptionAndAccess throwing error', async () => {
+    const store = useSubscriptionStore()
+    store.accessToken = 'valid-token'
+    store.userData = { userSurId: '123' }
+    
+    global.fetch = vi.fn().mockRejectedValue(new Error('Network error'))
+    
+    await store.verifySubscriptionAndAccess()
+    
+    expect(store.error).toBe('Verification failed. Please try again.')
   })
 })
