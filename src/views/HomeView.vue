@@ -257,10 +257,23 @@
             <button
               :ref="el => { if (plan.id === '14months') heroPlanSection = el }"
               @click.stop="subscriptionStore.handlePlanSelect(plan.id)"
-              class="w-full py-2.5 text-[9px] font-black tracking-widest transition-all duration-300 relative z-10 border border-transparent shadow-lg rounded-full uppercase text-center mt-1 active:scale-95"
-              :class="plan.id === '14months' ? 'bg-[#EAB308] text-black hover:bg-[#eab308]' : 'bg-[#8B5CF6] text-white hover:bg-[#7c4ee6]'"
+              :class="[
+                plan.id !== '14months' ? 'subscribe-btn-purple' : 'subscribe-btn-gold',
+                'w-full py-2 px-4 text-[9px] font-black tracking-widest transition-all duration-300 relative z-10 rounded-full uppercase flex items-center justify-center gap-2.5 active:scale-95 mt-1'
+              ]"
             >
-              SUBSCRIBE NOW
+              <template v-if="plan.id !== '14months'">
+                <span class="flex items-center justify-center shrink-0 w-[16px] h-[16px] rounded-full bg-white text-[#7C3AED]">
+                  <span class="material-symbols-outlined text-[11px] font-black" style="font-variation-settings: 'FILL' 1, 'wght' 700">arrow_forward</span>
+                </span>
+                <span>SUBSCRIBE NOW</span>
+              </template>
+              <template v-else>
+                <span>SUBSCRIBE NOW</span>
+                <span class="flex items-center justify-center shrink-0 w-[16px] h-[16px] rounded-full bg-black text-[#EAB308]">
+                  <span class="material-symbols-outlined text-[11px] font-black" style="font-variation-settings: 'FILL' 1, 'wght' 700">arrow_forward</span>
+                </span>
+              </template>
             </button>
 
             <!-- Trust Badges inside Plan Card -->
@@ -397,9 +410,12 @@
         <!-- Subscribe Button -->
         <button
           @click.stop="subscriptionStore.handlePlanSelect('14months')"
-          class="w-full py-2.5 text-[9px] font-black tracking-widest transition-all duration-300 relative z-10 border border-transparent shadow-lg rounded-full uppercase text-center mt-1 active:scale-95 bg-[#EAB308] text-black hover:bg-[#eab308]"
+          class="subscribe-btn-gold w-full py-2 px-4 text-[9px] font-black tracking-widest transition-all duration-300 relative z-10 rounded-full uppercase flex items-center justify-center gap-2.5 active:scale-95 mt-1"
         >
-          SUBSCRIBE NOW
+          <span>SUBSCRIBE NOW</span>
+          <span class="flex items-center justify-center shrink-0 w-[16px] h-[16px] rounded-full bg-black text-[#EAB308]">
+            <span class="material-symbols-outlined text-[11px] font-black" style="font-variation-settings: 'FILL' 1, 'wght' 700">arrow_forward</span>
+          </span>
         </button>
 
 
