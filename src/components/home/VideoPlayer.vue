@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 
 const currentVideoIndex = ref(0)
 const videoElement = ref(null)
@@ -9,6 +9,30 @@ const isLoading = ref(false)
 const deferredSrc = ref('')
 const isVideoPlaying = ref(false)
 const userInteracted = ref(false)
+const isMuted = ref(true)
+
+const toggleMute = () => {
+  if (videoElement.value) {
+    videoElement.value.muted = !videoElement.value.muted
+    isMuted.value = videoElement.value.muted
+  }
+}
+
+const toggleFullscreen = () => {
+  if (videoElement.value) {
+    if (!document.fullscreenElement) {
+      if (videoElement.value.requestFullscreen) {
+        videoElement.value.requestFullscreen()
+      } else if (videoElement.value.webkitRequestFullscreen) { /* Safari */
+        videoElement.value.webkitRequestFullscreen()
+      } else if (videoElement.value.msRequestFullscreen) { /* IE11 */
+        videoElement.value.msRequestFullscreen()
+      }
+    } else {
+      document.exitFullscreen()
+    }
+  }
+}
 
 const handleInteraction = () => {
   if (!userInteracted.value) {
@@ -28,17 +52,17 @@ const videos = [
   { 
     headline: "Interactive Concepts.", 
     subheadline: "Learn with\nEngaging &\nAnimated Videos.",
-    src: "/7552660-hd_1920_1080_25fps.mp4"
+    src: "/vidssave.com Mastering Triangles & Their Properties 🔺 _ Sanjay _ Chapter - 6 _ 7th Grade Math _ Vistas Learning 1080P.mp4"
   },
   { 
-    headline: "Expert Educators.", 
-    subheadline: "Get Guidance\nFrom the\nBest Teachers.",
-    src: "/8170437-uhd_3840_2160_25fps.mp4"
+    headline: "Media Recognition.", 
+    subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
+    src: "/Vistas Learning App Coming Live on News 1st.mp4"
   },
   { 
-    headline: "Future Skills.", 
-    subheadline: "Coding, Arts &\nGlobal Readiness\nFor All.",
-    src: "/8519333-uhd_3840_2160_30fps.mp4"
+    headline: "Exam Preparation.", 
+    subheadline: "Ace Your Exams\nWith Targeted\nPreparations.",
+    src: "/ಈ ವರ್ಷದ ಪರೀಕ್ಷೆಗೆ.mp4"
   }
 ]
 
@@ -49,11 +73,15 @@ const updateProgress = () => {
   }
 }
 
-const togglePlay = () => {
+const togglePlay = async () => {
   if (videoElement.value) {
     if (videoElement.value.paused) {
-      videoElement.value.play()
-      isPlaying.value = true
+      try {
+        await videoElement.value.play()
+        isPlaying.value = true
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error('Play error:', e)
+      }
     } else {
       videoElement.value.pause()
       isPlaying.value = false
@@ -62,13 +90,18 @@ const togglePlay = () => {
 }
 
 // Reload video when index changes
-watch(currentVideoIndex, () => {
+watch(currentVideoIndex, async () => {
   if (videoElement.value) {
     isVideoPlaying.value = false
     deferredSrc.value = videos[currentVideoIndex.value].src
+    await nextTick()
     videoElement.value.load()
-    videoElement.value.play()
-    isPlaying.value = true
+    try {
+      await videoElement.value.play()
+      isPlaying.value = true
+    } catch (e) {
+      if (e.name !== 'AbortError') console.error('Play error:', e)
+    }
   } else {
     userInteracted.value = true
     deferredSrc.value = videos[currentVideoIndex.value].src
@@ -100,10 +133,9 @@ const startAutoSlide = () => {
 }
 
 onMounted(() => {
+  userInteracted.value = true
+  deferredSrc.value = videos[currentVideoIndex.value].src
   startAutoSlide()
-  window.addEventListener('scroll', handleInteraction, { passive: true })
-  window.addEventListener('click', handleInteraction, { passive: true })
-  window.addEventListener('touchstart', handleInteraction, { passive: true })
   setTimeout(() => {
     isLoading.value = false
   }, 800)
@@ -130,26 +162,14 @@ onUnmounted(() => {
   <div v-else class="flex flex-col h-full">
     <!-- Video Player Section -->
     <div class="video-player-container relative group flex-grow bg-black rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] min-h-0">
-      <!-- Poster Image (Permanently mounted LCP Element) -->
-      <img 
-        src="/hero-video-thumbnail.webp" 
-        alt="Vistas Learning Video Poster" 
-        class="absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 z-10"
-        :class="isVideoPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'"
-        width="1280"
-        height="720"
-        style="aspect-ratio: 16/9"
-        fetchpriority="high"
-        loading="eager"
-      />
-      
+
       <!-- Video Element -->
       <video 
         v-if="userInteracted"
         ref="videoElement"
-        class="w-full h-full object-cover opacity-100"
+        class="w-full h-full object-cover object-top opacity-100"
         autoplay 
-        muted 
+        :muted="isMuted"
         playsinline
         preload="metadata"
         :src="deferredSrc"
@@ -202,10 +222,19 @@ onUnmounted(() => {
       </div>
 
       <!-- Video Progress Bar -->
-      <div class="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-8 bg-gradient-to-t from-black/80 to-transparent pointer-events-none">
-        <div class="flex justify-end items-center mb-1.5 text-white">
+      <div class="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-8 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-40">
+        <div class="flex justify-end items-center mb-1.5 text-white pointer-events-auto">
           <div class="flex gap-3">
-            <span class="material-symbols-outlined text-[16px] drop-shadow-md">volume_up</span>
+            <!-- Sound Button -->
+            <button @click="toggleMute" class="focus:outline-none flex items-center justify-center hover:scale-110 active:scale-95 transition-transform w-6 h-6" aria-label="Toggle mute">
+              <span class="material-symbols-outlined text-[18px] drop-shadow-md">
+                {{ isMuted ? 'volume_off' : 'volume_up' }}
+              </span>
+            </button>
+            <!-- Zoom (Fullscreen) Button -->
+            <button @click="toggleFullscreen" class="focus:outline-none flex items-center justify-center hover:scale-110 active:scale-95 transition-transform w-6 h-6" aria-label="Toggle fullscreen">
+              <span class="material-symbols-outlined text-[18px] drop-shadow-md">fullscreen</span>
+            </button>
           </div>
         </div>
         <div class="h-[3px] bg-white/20 rounded-full overflow-hidden">
@@ -256,12 +285,19 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+/* Desktop: fill parent flex height */
+.video-player-container {
+  flex-grow: 1;
+  min-height: 0;
+}
+
 @media (max-width: 768px) {
+  /* On mobile, parent wrapper is explicitly 280px tall — just fill it */
   .video-player-container {
-    height: auto !important;
-    aspect-ratio: 16/9 !important;
+    flex-grow: 1;
+    min-height: 0;
   }
-  
+
   .absolute.inset-0.p-6.flex.flex-col.justify-center.pointer-events-none {
     padding: 1rem !important;
   }

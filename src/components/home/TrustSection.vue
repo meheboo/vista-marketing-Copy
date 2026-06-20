@@ -8,7 +8,7 @@ const handleStartJourney = () => {
 }
 
 const trustPoints = [
-  { text: "Designed for K–10 Students", icon: "school" },
+  { text: "Designed for 9th & 10th Students", icon: "school" },
   { text: "Karnataka State Board + CBSE Support", icon: "verified_user" },
   { text: "Kannada & English Medium", icon: "language" },
   { text: "Concept Based Learning", icon: "lightbulb" },

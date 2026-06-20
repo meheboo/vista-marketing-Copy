@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted } from 'vue'
 import { pricingPlans } from '../../data/pricingPlans'
 import PricingCard from './PricingCard.vue'
 import { useSubscriptionStore } from '../../stores/subscription'
@@ -8,83 +8,21 @@ import { useThemeStore } from '../../stores/theme'
 const subscriptionStore = useSubscriptionStore()
 const themeStore = useThemeStore()
 
-// Default mobile carousel active index to the 14-month plan (index 2)
-const activeIndex = ref(2)
-
-const prevSlide = () => {
-  if (activeIndex.value > 0) {
-    activeIndex.value--
-  } else {
-    activeIndex.value = pricingPlans.length - 1
-  }
-}
-
-const nextSlide = () => {
-  if (activeIndex.value < pricingPlans.length - 1) {
-    activeIndex.value++
-  } else {
-    activeIndex.value = 0
-  }
-}
+onMounted(() => {
+  // subscriptionStore.fetchSubscriptionProducts()
+  subscriptionStore.checkExistingSubscription()
+})
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Desktop Layout: Simple Grid (visible on md+) -->
-    <div class="hidden md:grid pricing-cards-grid grid-cols-3 gap-4 h-full overflow-visible">
-      <PricingCard 
-        v-for="(plan, index) in pricingPlans" 
-        :key="plan.id"
-        :plan="plan"
-        class="pricing-card-item"
-        :style="{ animationDelay: `${index * 120}ms` }"
-      />
-    </div>
-
-    <!-- Mobile Layout: Carousel Slider (visible on mobile only) -->
-    <div class="md:hidden flex flex-col items-center w-full py-2">
-      <div class="relative w-full flex items-center justify-center min-h-[260px] px-8">
-        
-        <!-- Left Arrow -->
-        <button 
-          @click="prevSlide" 
-          class="nav-arrow-mobile absolute left-1 z-30 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-90"
-          aria-label="Previous plan"
-        >
-          <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-        </button>
-
-        <!-- Current Card View with Transition -->
-        <div class="w-full max-w-[320px] transition-all duration-300">
-          <PricingCard 
-            :plan="pricingPlans[activeIndex]" 
-            class="pricing-card-item-mobile"
-          />
-        </div>
-
-        <!-- Right Arrow -->
-        <button 
-          @click="nextSlide" 
-          class="nav-arrow-mobile absolute right-1 z-30 w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-90"
-          aria-label="Next plan"
-        >
-          <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-        </button>
-
-      </div>
-
-      <!-- Pagination Dots -->
-      <div class="flex items-center gap-2 mt-4 select-none">
-        <button 
-          v-for="(plan, idx) in pricingPlans" 
-          :key="plan.id"
-          @click="activeIndex = idx"
-          class="w-2 h-2 rounded-full transition-all duration-300"
-          :class="idx === activeIndex ? 'bg-[#8B5CF6] w-4' : 'bg-gray-400/50'"
-          :aria-label="`Go to plan ${idx + 1}`"
-        ></button>
-      </div>
-    </div>
+  <div class="pricing-cards-grid group/grid flex flex-row md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-4 md:gap-2.5 h-auto md:h-full pb-4 md:pb-0 md:pt-4 scrollbar-hide items-stretch md:items-stretch w-full px-4 md:px-0">
+    <PricingCard 
+      v-for="(plan, index) in pricingPlans" 
+      :key="plan.id"
+      :plan="plan"
+      class="pricing-card-item shrink-0 min-w-[85vw] max-w-[85vw] min-h-[400px] md:min-h-0 md:min-w-0 md:w-full md:max-w-none snap-center md:snap-align-none mx-auto transition-all duration-300 md:group-hover/grid:opacity-50 md:hover:!opacity-100"
+      :style="{ animationDelay: `${index * 120}ms` }"
+    />
   </div>
 </template>
 

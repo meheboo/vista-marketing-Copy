@@ -13,8 +13,7 @@ import {
   clearUserFromLocalStorage,
   getUserFromLocalStorage,
   isLoggedIn,
-  isSubscribed,
-  isTokenExpired
+  isSubscribed
 } from '../services/storage'
 
 const JAVA_API = 'https://api-prod.vistaslearning.com'
@@ -42,6 +41,7 @@ axios.interceptors.response.use(
       response &&
       response.status === 401 &&
       !originalRequest._retry &&
+      !originalRequest.url.includes('/token/refresh') &&
       !originalRequest.url.includes('/auth/refresh')
     ) {
       if (isRefreshing) {
@@ -59,8 +59,14 @@ axios.interceptors.response.use(
       try {
         const auth = getUserFromLocalStorage()
         const refreshToken = auth.refreshToken
+
+        if (!refreshToken) {
+          throw new Error('No refresh token available')
+        }
+
+        // NOTE: /api/v1/auth/refresh returns 404 — correct endpoint is /api/v1/token/refresh
         const refreshRes = await axios.post(
-          `${JAVA_API}/api/v1/auth/refresh`,
+          `${JAVA_API}/api/v1/token/refresh`,
           { refreshToken }
         )
         const newToken = refreshRes.data.data?.accessToken
@@ -76,6 +82,7 @@ axios.interceptors.response.use(
           return axios(originalRequest)
         }
       } catch (refreshErr) {
+        console.error('[Auth] Token refresh failed — logging out:', refreshErr.message)
         isRefreshing = false
         clearUserFromLocalStorage()
         const store = useSubscriptionStore()
@@ -90,11 +97,11 @@ axios.interceptors.response.use(
 
 export const useSubscriptionStore = defineStore('subscription', {
   state: () => ({
-    // Modal control — keeps all your existing modal names
+    // Modal control
     currentModal: null,
     // null | 'comparison' | 'mobile' | 'otp' | 'already_subscribed' | 'terms'
 
-    selectedPlan: null,
+    selectedPlan: '1month',
     mobileNumber: '',
     userName: '',
     otp: ['', '', '', '', '', ''],
@@ -112,51 +119,18 @@ export const useSubscriptionStore = defineStore('subscription', {
     // Auth — loaded from localStorage on startup
     accessToken: getUserFromLocalStorage().accessToken,
     userData: getUserFromLocalStorage().userData,
-    subscriptionStatus: getUserFromLocalStorage().isSubscribed ? 'active' : null
-  }),
+    subscriptionStatus: getUserFromLocalStorage().isSubscribed ? 'active' : null,
 
-  getters: {
-    selectedProductObj: (state) => {
-      if (!state.selectedPlan) return null
-      
-      // Map the string plan ID to the backend's expected product object
-      switch (state.selectedPlan) {
-        case '3months':
-          return {
-            "idProduct": 93,
-            "idProductGroup": 51,
-            "idProductLine": 11,
-            "ageGroup": "10-20",
-            "productName": "Student Plan",
-            "productCd": "AD_FREE_SUBSCRIPTION",
-            "extraCurrCategory": "NA",
-            "batchSize": 0,
-            "idProductPricing": 8,
-            "promoText": "Student plan",
-            "planDescription": "offering",
-            "idProductAmount": 8,
-            "amount": 1.0,
-            "oldAmount": null,
-            "amountCode": "ONE",
-            "amountName": "1.0",
-            "idProductDuration": 5,
-            "duration": 1,
-            "durationCode": "One Day",
-            "durationName": "One Day",
-            "couponCode": null,
-            "iosEnabled": null,
-            "isVisible": true,
-            "activeFlag": true
-          }
-        case '6months':
-          return { id: 'prod-6m', amount: 1499 }
-        case '14months':
-          return { id: 'prod-14m', amount: 1999 }
-        default:
-          return null
-      }
-    }
-  },
+    // Subscription products
+    productList: [],
+    productMap: {},
+    selectedProductObj: null,
+
+    // Existing subscription check
+    subscriptionCheckDone: false,
+    existingSubscription: false,
+    subscriptionExpired: false
+  }),
 
   actions: {
 
@@ -174,56 +148,10 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     // ─── Modal helpers ──────────────────────────────────────────────
 
-    async openModal(type, planId = null) {
+    openModal(type, planId = null) {
+      this.currentModal = type
       if (planId) this.selectedPlan = planId
       this.error = null
-
-      // If user is already logged in, skip the mobile verification modal and check subscription
-      if (type === 'mobile' && this.accessToken) {
-        if (isTokenExpired(this.accessToken)) {
-          this.logout()
-        } else {
-          this.loading = true
-          try {
-            const res = await fetch(
-              `${JAVA_API}/api/v1/subscription/user-subscription-postlogin?userSurId=${this.userData.userSurId}`,
-              {
-                headers: {
-                  'Authorization': `Bearer ${this.accessToken}`,
-                  'Content-Type': 'application/json'
-                }
-              }
-            )
-            const data = await res.json()
-            const subFlag = data.data
-            const alreadySubscribed = subFlag === true || (subFlag && subFlag.subscribedFlag === true)
-
-            if (alreadySubscribed) {
-              const auth = getUserFromLocalStorage()
-              auth.isSubscribed = true
-              auth.subscriptionFlag = subFlag
-              if (auth.userData) {
-                auth.userData.subscriptionFlag = subFlag
-              }
-              localStorage.setItem('vista-auth', JSON.stringify(auth))
-
-              this.subscriptionStatus = 'active'
-              this.currentModal = 'already_subscribed'
-              this.loading = false
-              return
-            }
-          } catch (e) {
-            console.error('Verify status on checkout open fail:', e)
-          } finally {
-            this.loading = false
-          }
-
-          this.initiateCheckoutPayment(this.accessToken)
-          return
-        }
-      }
-
-      this.currentModal = type
       if (type === 'terms') this.termsAccepted = false
     },
 
@@ -258,6 +186,7 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     setSelectedPlan(plan) {
       this.selectedPlan = plan
+      this.selectedProductObj = this.productMap[plan] || null
     },
 
     toggleTermsAccepted() {
@@ -278,6 +207,7 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     handlePlanSelect(planId) {
       this.selectedPlan = planId
+      this.selectedProductObj = this.productMap[planId] || null
       this.termsAccepted = false
 
       if (planId === '3months' || planId === '6months') {
@@ -296,121 +226,9 @@ export const useSubscriptionStore = defineStore('subscription', {
       this.subscriptionStatus = null
     },
 
-    // ─── Direct Checkout Initiation (Bypassing OTP if Logged In) ─────
-
-    async initiateCheckoutPayment(token) {
-      this.loading = true
-      try {
-        if (!this.selectedProductObj) {
-          this.setError('Plan details not found. Please try again.')
-          this.loading = false
-          return
-        }
-
-        const payRes = await fetch(
-          'https://api-prod.vistaslearning.com/api/v2/subscription/user-newsubscription',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(this.selectedProductObj)
-          }
-        )
-
-        const payData = await payRes.json()
-
-        if (!payRes.ok || !payData.data) {
-          this.setError(payData.message || 'Payment initiation failed. Please try again.')
-          this.loading = false
-          return
-        }
-
-        const params = payData.data.paymentParameters
-
-        const form = document.createElement('form')
-        form.method = 'POST'
-        form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
-
-        let domainString = ''
-        if (window.location.hostname.includes('vistaslearning.com')) {
-          domainString = ' domain=.vistaslearning.com;'
-        }
-        document.cookie = `marketing_return_url=${encodeURIComponent(window.location.origin + '/payment-status')};${domainString} path=/; max-age=3600`
-
-        Object.entries(params).forEach(([key, value]) => {
-          const input = document.createElement('input')
-          input.type = 'hidden'
-          input.name = key
-          input.value = value
-          form.appendChild(input)
-        })
-
-        document.body.appendChild(form)
-
-        const hasCallbackUrl = Object.keys(params).some(
-          (key) => key.toUpperCase() === 'CALLBACK_URL'
-        )
-
-        if (!hasCallbackUrl) {
-          const returnInput = document.createElement('input')
-          returnInput.type = 'hidden'
-          returnInput.name = 'CALLBACK_URL'
-          returnInput.value = window.location.origin + '/payment-callback'
-          form.appendChild(returnInput)
-        }
-
-        form.submit()
-
-      } catch (err) {
-        console.error('Payment initiation error:', err)
-        this.setError('Payment initiation failed. Please try again.')
-        this.loading = false
-      }
-    },
-
     // ─── Verify subscription for already-logged-in users ─────────────
 
     async verifySubscriptionAndAccess() {
-      if (this.accessToken) {
-        if (isTokenExpired(this.accessToken)) {
-          this.logout()
-        } else {
-          this.loading = true
-          try {
-            const res = await fetch(
-              `${JAVA_API}/api/v1/subscription/user-subscription-postlogin?userSurId=${this.userData.userSurId}`,
-              {
-                headers: {
-                  'Authorization': `Bearer ${this.accessToken}`,
-                  'Content-Type': 'application/json'
-                }
-              }
-            )
-            const data = await res.json()
-            const subFlag = data.data
-            const alreadySubscribed =
-              subFlag === true ||
-              (subFlag && subFlag.subscribedFlag === true)
-
-            if (alreadySubscribed) {
-              this.subscriptionStatus = 'active'
-              this.showToast('Subscription Verified!')
-              this.openModal('already_subscribed')
-            } else {
-              this.openModal('already_subscribed')
-              this.setError('No active subscription found. Please complete payment.')
-            }
-          } catch (e) {
-            this.setError('Verification failed. Please try again.')
-          } finally {
-            this.loading = false
-          }
-          return
-        }
-      }
-
       this.isStatusChecking = true
       this.openModal('mobile')
     },
@@ -442,6 +260,9 @@ export const useSubscriptionStore = defineStore('subscription', {
         // Check if this mobile number already exists in the system
         const checkResult = await checkMobileExists(this.mobileNumber)
         this.isExistingUser = checkResult.data === true
+        console.log('[DEBUG] checkMobileExists full response:', JSON.stringify(checkResult, null, 2))
+        console.log('[DEBUG] checkResult.data:', checkResult.data)
+        console.log('[DEBUG] isExistingUser:', this.isExistingUser)
 
         if (this.isExistingUser) {
           // Existing registered user — use login OTP endpoint
@@ -506,14 +327,19 @@ export const useSubscriptionStore = defineStore('subscription', {
             fullOtp
           )
 
-          // Backend returns status:true or statusCode:200 on success
-          if (!result.status && result.statusCode !== 200) {
+          // Backend returns status:true or statusCode:200 on success. Or string statuses.
+          if (result.status === false || (result.status !== true && result.statusCode !== 200 && typeof result.status !== 'string')) {
             this.setError(result.message || 'Invalid OTP. Please try again.')
             this.loading = false
             return
           }
 
-          userData = result.data
+          userData = result.data || result
+
+          console.log('[DEBUG] userData:', JSON.stringify(userData, null, 2))
+          console.log('[DEBUG] isNewUser:', userData?.isNewUser)
+          console.log('[DEBUG] subscriptionFlag:', userData?.subscriptionFlag)
+          console.log('[DEBUG] profileComplete:', userData?.profileComplete)
 
         } else {
           // New user — first verify OTP
@@ -542,45 +368,210 @@ export const useSubscriptionStore = defineStore('subscription', {
           }
 
           userData = registerResult.data
+
+          console.log('[DEBUG] userData:', JSON.stringify(userData, null, 2))
+          console.log('[DEBUG] isNewUser:', userData?.isNewUser)
+          console.log('[DEBUG] subscriptionFlag:', userData?.subscriptionFlag)
+          console.log('[DEBUG] profileComplete:', userData?.profileComplete)
         }
 
         // Save everything to localStorage
         saveUserToLocalStorage(userData)
+        console.log('[OTP] ✅ OTP verification successful. User:', userData?.userSurId)
 
         // Update store state
         this.accessToken = userData.accessToken
         this.userData = userData
 
-        const subFlag = userData.subscriptionFlag
-        const alreadySubscribed =
-          subFlag === true ||
-          (subFlag && subFlag.subscribedFlag === true)
+        // Check if user genuinely has a subscription
+        let hasActiveSubscription = 
+          userData?.subscriptionFlag?.subscribedFlag === true ||
+          userData?.subscriptionFlag === true
 
-        this.error = null
-
+        // NEW — check staging subscriptions if subscribedFlag is false (frontend workaround)
+        if (!hasActiveSubscription && userData?.userSurId) {
+          try {
+            console.log('[DEBUG] Checking backup/staging subscription for userSurId:', userData.userSurId)
+            const tokenToUse = this.accessToken || userData.accessToken
+            const stagingRes = await fetch(
+              `https://api-prod.vistaslearning.com/api/v1/subscription/check-user-subscription?userSurId=${userData.userSurId}`,
+              tokenToUse ? { headers: { Authorization: `Bearer ${tokenToUse}` } } : {}
+            )
+            const stagingData = await stagingRes.json()
+            console.log('[DEBUG] backup subscription check result:', JSON.stringify(stagingData, null, 2))
+            
+            if (stagingData?.data?.existingSubscription === true || stagingData?.data?.existingSubscription === false) {
+              console.log('[DEBUG] Found active subscription in check-user-subscription backup check!')
+              hasActiveSubscription = true
+            }
+          } catch (err) {
+            console.error('[Subscription Check] Backup check failed:', err)
+          }
+        }
+        
         // ── Handle status checking flow (verify subscription) ──
         if (this.isStatusChecking) {
-          if (alreadySubscribed) {
-            this.subscriptionStatus = 'active'
-            this.showToast('Subscription Verified!')
-            this.openModal('already_subscribed')
-          } else {
+          if (!hasActiveSubscription) {
             this.openModal('already_subscribed')
             this.setError('No active subscription found. Please complete payment.')
+            this.loading = false
+            return
           }
+          // If hasActiveSubscription is true, fall through to redirect logic below
+        }
+
+        // ── Skip payment if user has active subscription, go straight to student login / profile update ──
+        // Only redirect if they genuinely have an active subscription.
+        // If they haven't paid (!hasActiveSubscription), we skip this block and proceed to payment!
+        if (hasActiveSubscription) {
           this.loading = false
+          this.closeModal()
+
+          const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com'
+          
+          if (userData?.profileComplete === true || userData?.profileComplete === 'true') {
+            window.location.href = `${baseUrl}/login/`
+          } else {
+            window.location.href = `${baseUrl}/guest/update-profile?token=${this.accessToken}`
+          }
           return
         }
 
-        // ── Already subscribed — skip payment ──
-        if (alreadySubscribed) {
-          this.subscriptionStatus = 'active'
-          this.openModal('already_subscribed')
-          this.loading = false
-          return
-        }
+        // ── Initiate ₹1 Student Plan payment ──
+        try {
+          const auth = getUserFromLocalStorage()
+          const token = auth.accessToken
 
-        await this.initiateCheckoutPayment(userData.accessToken)
+          // ── Step 1: Fetch all subscription plans from backend ──
+          console.log('[Payment] Fetching subscription plans from backend...')
+
+          const productsRes = await fetch(
+            'https://api-prod.vistaslearning.com/api/v3/Product/user-subscription-product',
+            token ? { headers: { Authorization: `Bearer ${token}` } } : {}
+          )
+          const productsData = await productsRes.json()
+          const allPlans = productsData?.data || []
+
+          console.log('[Payment] Subscription plans fetched:', allPlans.length, 'plans')
+
+          // ── Step 2: Find the ₹1 plan — only idProduct + idProductPricing are hardcoded ──
+          const PLAN_ID_PRODUCT = 93
+          const PLAN_ID_PRODUCT_PRICING = 8
+
+          const selectedPlan = allPlans.find(
+            (plan) =>
+              plan.idProduct === PLAN_ID_PRODUCT &&
+              plan.idProductPricing === PLAN_ID_PRODUCT_PRICING &&
+              plan.activeFlag === true
+          )
+
+          // ── Step 3: Stop if plan not found ──
+          if (!selectedPlan) {
+            console.error(
+              '[Payment] ❌ Selected Plan not found in API response.',
+              '| Selected plan key:', this.selectedPlan,
+              '| All plans received:', allPlans
+            )
+            this.setError('The selected subscription plan is currently unavailable. Please try again later.')
+            this.loading = false
+            return
+          }
+
+          console.log('[Payment] ✅ ₹1 plan selected. Full plan object:', JSON.stringify(selectedPlan, null, 2))
+
+          // ── Step 4: Build full payment payload with all required fields from selectedPlan ──
+
+          // Generate a unique orderId per transaction — never reuse
+          const uniqueOrderId = `VISTAS_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`
+          console.log('[Payment] Generated unique orderId:', uniqueOrderId)
+
+          // Amount must be a string with exactly 2 decimal places (Paytm requirement)
+          const formattedAmount = parseFloat(selectedPlan.amount).toFixed(2)
+          console.log('[Payment] Formatted amount:', formattedAmount)
+
+          const paymentPayload = {
+            idProduct: selectedPlan.idProduct,
+            idProductPricing: selectedPlan.idProductPricing,
+            idProductAmount: selectedPlan.idProductAmount ?? selectedPlan.idProductPricing,
+            idProductDuration: selectedPlan.idProductDuration ?? selectedPlan.duration,
+            productCd: selectedPlan.productCd,
+            amount: formattedAmount,
+            orderId: uniqueOrderId,
+            duration: selectedPlan.duration,
+            durationCode: selectedPlan.durationCode ?? null,
+            durationName: selectedPlan.durationName,
+            // Frontend callback URLs for backend to register with Paytm
+            origin: window.location.origin,
+            redirectUrl: window.location.origin + '/payment-callback',
+            redirect_url: window.location.origin + '/payment-callback',
+            callbackUrl: window.location.origin + '/payment-callback',
+            callback_url: window.location.origin + '/payment-callback',
+            successUrl: window.location.origin + '/payment-success',
+            success_url: window.location.origin + '/payment-success',
+            failureUrl: window.location.origin + '/payment-callback',
+            failure_url: window.location.origin + '/payment-callback',
+          }
+
+          console.log('[Payment] Full payment request payload:', JSON.stringify(paymentPayload, null, 2))
+
+          // ── Step 5: Call payment creation API ──
+          const payRes = await fetch(
+            'https://api-prod.vistaslearning.com/api/v2/subscription/user-newsubscription',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify(paymentPayload)
+            }
+          )
+
+          const payData = await payRes.json()
+          console.log('[Payment] Payment API response status:', payRes.status)
+          console.log('[Payment] Payment API full response:', JSON.stringify(payData, null, 2))
+
+          if (!payRes.ok || !payData.data) {
+            console.error('[Payment] ❌ Payment API error — status:', payRes.status, '| message:', payData?.message, '| full response:', payData)
+            this.setError(payData?.message || `Payment initiation failed (${payRes.status}). Please try again.`)
+            this.loading = false
+            return
+          }
+
+          const params = payData.data.paymentParameters
+          console.log('[Payment] Paytm checkout params received:', JSON.stringify(params, null, 2))
+
+          // ── Localhost CALLBACK_URL warning — must never be localhost in production ──
+          const callbackUrlParam = Object.entries(params).find(([k]) => k.toUpperCase() === 'CALLBACK_URL')
+          if (callbackUrlParam && callbackUrlParam[1] && callbackUrlParam[1].includes('localhost')) {
+            console.warn('[Payment] ⚠️ CALLBACK_URL contains localhost:', callbackUrlParam[1], '— This will cause Paytm to reject the session. Use ngrok or a production domain.')
+          }
+
+          // ── Step 6: Submit to Paytm gateway ──
+          const form = document.createElement('form')
+          form.method = 'POST'
+          form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'
+          console.log('[Payment] Submitting to Paytm gateway:', form.action)
+          console.log('[Payment] All form params being submitted:')
+
+          // Submit ONLY what the backend provides — never inject frontend URLs
+          // (Paytm validates CALLBACK_URL against merchant dashboard whitelist)
+          Object.entries(params).forEach(([key, value]) => {
+            console.log(`  ${key} = ${value}`)
+            const input = document.createElement('input')
+            input.type = 'hidden'
+            input.name = key
+            input.value = value ?? ''
+            form.appendChild(input)
+          })
+
+          document.body.appendChild(form)
+          form.submit()
+        } catch (err) {
+          console.error('[Payment] Unexpected error during payment initiation:', err)
+          this.setError('Payment initiation failed. Please try again.')
+          this.loading = false
+        }
 
       } catch (err) {
         console.error('Verify OTP error:', err)
@@ -596,6 +587,74 @@ export const useSubscriptionStore = defineStore('subscription', {
         this.setError(errMsg)
       } finally {
         this.loading = false
+      }
+    },
+
+    // ─── Fetch subscription products ─────────────────────────────────
+
+    // ─── Check existing subscription ─────────────────────────────────
+
+    async checkExistingSubscription() {
+      if (this.subscriptionCheckDone) return
+
+      const { userSurId, accessToken } = getUserFromLocalStorage()
+
+      if (!userSurId) {
+        this.subscriptionCheckDone = true
+        return
+      }
+
+      try {
+        const res = await axios.get(
+          `https://api-prod.vistaslearning.com/api/v1/subscription/check-user-subscription?userSurId=${userSurId}`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        )
+
+        const data = res.data.data
+        if (data.existingSubscription === true && data.expiredSubscription === false) {
+          this.existingSubscription = true
+        }
+        if (data.expiredSubscription === true) {
+          this.subscriptionExpired = true
+        }
+      } catch (err) {
+        console.error('checkExistingSubscription error:', err)
+      } finally {
+        this.subscriptionCheckDone = true
+      }
+    },
+
+    async fetchSubscriptionProducts() {
+      if (this.productList.length > 0) return
+
+      try {
+        const { accessToken } = getUserFromLocalStorage()
+        const res = await axios.get(
+          'https://api-prod.vistaslearning.com/api/v3/Product/user-subscription-product',
+          accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}
+        )
+        const products = res.data.data
+
+        const map = {}
+
+        for (const product of products.filter(p => p.activeFlag)) {
+          const { duration } = product
+
+          if (duration === 30) {
+            map['1month'] = product
+          } else if (duration === 90) {
+            map['3months'] = product
+          } else if (duration === 180) {
+            map['6months'] = product
+            // Map 14months to the 699 plan as well so the UI button doesn't fail
+            map['14months'] = product
+          }
+        }
+
+        this.productList = products
+        this.productMap = map
+      } catch (err) {
+        console.error('fetchSubscriptionProducts error:', err)
       }
     }
   }

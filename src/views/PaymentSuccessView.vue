@@ -2,32 +2,69 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeStore } from '../stores/theme'
+import { getUserFromLocalStorage } from '../services/storage'
 
 const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
 
-const plan = ref('14 Months Plan')
-const orderId = ref('order_Sv5KqFDBuxiXOt')
-const countdown = ref(5)
+// Read actual values from route query (Paytm passes ORDERID, etc.)
+// Fall back to localStorage data if not present in query
+const auth = getUserFromLocalStorage()
+const plan = ref(
+  route.query.PLAN ||
+  route.query.plan ||
+  (auth.userData?.subscriptionFlag?.planName) ||
+  'Subscription Plan'
+)
+const orderId = ref(
+  route.query.ORDERID ||
+  route.query.orderId ||
+  route.query.order_id ||
+  '—'
+)
 
+const countdown = ref(5)
 let intervalId = null
 
 onMounted(() => {
+  const query = route.query
+  console.log('[Payment] Success view mounted with query:', query)
+  
+  const status = String(query.STATUS || query.status || '').toUpperCase()
+  const respCode = String(query.RESPCODE || query.respcode || query.respCode || '')
+  
+  // If there's an explicit failure status or response code indicating failure (anything other than '01' if present)
+  const isFailure = status === 'TXN_FAILURE' || status === 'FAILURE' || status === 'FAILED' || (respCode && respCode !== '01')
+  
+  if (isFailure) {
+    console.log('[Payment] Payment failure detected. Redirecting to homepage.')
+    router.push('/')
+    return
+  }
+
   intervalId = setInterval(() => {
     countdown.value--
     if (countdown.value <= 0) {
       clearInterval(intervalId)
-      
-      const authData = localStorage.getItem('vista-auth')
-      if (authData) {
-        const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com/login'
-        // Ensure the URL correctly appends the query parameter depending on whether a trailing slash exists
-        const separator = baseUrl.endsWith('/') ? '?' : '/?'
-        window.location.href = `${baseUrl}${separator}auth=${encodeURIComponent(authData)}`
-      } else {
-        router.push({ name: 'home' })
+
+      // Read access token from localStorage — key is 'vista-auth', field is 'accessToken'
+      let redirectUrl = '/'
+      try {
+        const vistaAuth = JSON.parse(localStorage.getItem('vista-auth'))
+        const accessToken = vistaAuth?.accessToken
+        if (accessToken) {
+          const baseUrl = import.meta.env.VITE_STUDENT_LOGIN_URL || 'https://www.student.vistaslearning.com'
+          redirectUrl = `${baseUrl}/guest/update-profile?token=${accessToken}`
+          console.log('[Payment] Redirecting new user to meta page:', redirectUrl)
+        } else {
+          console.warn('[Payment] No accessToken found in vista-auth — redirecting to homepage')
+        }
+      } catch (e) {
+        console.error('[Payment] Failed to read vista-auth from localStorage:', e)
       }
+
+      window.location.href = redirectUrl
     }
   }, 1000)
 })
@@ -114,7 +151,7 @@ onUnmounted(() => {
           Your subscription is now active. We're glad to have you on board.
         </p>
         <p class="text-[11px] font-bold mb-6 transition-colors duration-300" :class="themeStore.theme === 'dark' ? 'text-[#A78BFA]' : 'text-purple-600'">
-          Redirecting to home in {{ countdown }}s...
+          Redirecting in {{ countdown }}s...
         </p>
 
         <!-- Divider with Sparkle Star -->

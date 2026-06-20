@@ -30,3 +30,7 @@ coverage/
 
 # Vite cache
 .vite/
+
+# Large media files
+public/Vistas Learning App Coming Live on News 1st.mp4
+
