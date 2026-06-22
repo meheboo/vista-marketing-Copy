@@ -60,11 +60,13 @@ async function verifySubscription() {
     } else {
       status.value = 'failed'
       errorMessage.value = 'Payment was not completed or is still being processed. Please try again or contact support.'
+      clearUserFromLocalStorage()
     }
   } catch (err) {
     console.error('Subscription verification error:', err)
     status.value = 'failed'
     errorMessage.value = 'Unable to verify your payment status. Please contact support or try again later.'
+    clearUserFromLocalStorage()
   }
 }
 
