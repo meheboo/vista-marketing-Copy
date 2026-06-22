@@ -51,6 +51,13 @@ const startTimer = () => {
   }, 1000)
 }
 
+const handleResendOtp = async () => {
+  await store.sendOtp()
+  if (!store.error) {
+    startTimer()
+  }
+}
+
 onUnmounted(() => {
   if (timerInterval.value) {
     clearInterval(timerInterval.value)
@@ -279,7 +286,7 @@ const redirectToStudentPortal = () => {
 
           <div class="text-center">
             <p v-if="timer > 0" class="text-[11px] text-[var(--text-secondary)]">Resend OTP in <span class="text-[var(--text-primary)] font-black">{{ timer }}s</span></p>
-            <button v-else @click="store.sendOtp()" class="text-[11px] text-[var(--accent-purple)] font-black hover:underline">Resend OTP Now</button>
+            <button v-else @click="handleResendOtp()" class="text-[11px] text-[var(--accent-purple)] font-black hover:underline">Resend OTP Now</button>
           </div>
         </div>
       </div>

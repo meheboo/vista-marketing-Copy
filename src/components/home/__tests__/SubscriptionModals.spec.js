@@ -136,4 +136,39 @@ describe('SubscriptionModals.vue', () => {
     
     expect(store.currentModal).toBeNull()
   })
+
+  it('resets the resend OTP timer to 30 seconds when OTP is resent', async () => {
+    vi.useFakeTimers()
+    const sendOtpSpy = vi.spyOn(store, 'sendOtp').mockImplementation(() => Promise.resolve())
+    
+    const wrapper = mount(SubscriptionModals, { global: { plugins: [pinia] } })
+    
+    // Set currentModal to 'otp' after mounting to trigger the watch handler and start the timer
+    store.currentModal = 'otp'
+    await wrapper.vm.$nextTick()
+    
+    // Check initial state: timer is at 30s
+    expect(wrapper.text()).toContain('Resend OTP in 30s')
+    
+    // Fast forward 30 seconds
+    await vi.advanceTimersByTimeAsync(30000)
+    await wrapper.vm.$nextTick()
+    
+    // Now timer is 0, resend button should be visible
+    const resendBtn = wrapper.findAll('button').find(b => b.text().includes('Resend OTP Now'))
+    expect(resendBtn).toBeDefined()
+    
+    // Click resend
+    await resendBtn.trigger('click')
+    expect(sendOtpSpy).toHaveBeenCalled()
+    
+    // Flush promises/ticks so handleResendOtp completes
+    await wrapper.vm.$nextTick()
+    await wrapper.vm.$nextTick()
+    
+    // Timer should have reset to 30s
+    expect(wrapper.text()).toContain('Resend OTP in 30s')
+    
+    vi.useRealTimers()
+  })
 })
