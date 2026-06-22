@@ -26,7 +26,7 @@ let refreshSubscribers = []
 function subscribeTokenRefresh(cb) {
   refreshSubscribers.push(cb)
 }
- 
+
 function onRefreshed(token) {
   refreshSubscribers.map(cb => cb(token))
   refreshSubscribers = []
@@ -118,7 +118,7 @@ export const useSubscriptionStore = defineStore('subscription', {
   getters: {
     selectedProductObj: (state) => {
       if (!state.selectedPlan) return null
-      
+
       // Map the string plan ID to the backend's expected product object
       switch (state.selectedPlan) {
         case '3months':
@@ -131,27 +131,78 @@ export const useSubscriptionStore = defineStore('subscription', {
             "productCd": "AD_FREE_SUBSCRIPTION",
             "extraCurrCategory": "NA",
             "batchSize": 0,
-            "idProductPricing": 8,
-            "promoText": "Student plan",
-            "planDescription": "offering",
-            "idProductAmount": 8,
-            "amount": 1.0,
+            "idProductPricing": 3,
+            "promoText": "NA",
+            "planDescription": "##Self-Assessment & Study Materials##Academic Live Classes for all Subjects##Access to all Academic Animated Videos##Learn from Conceptual Learning Videos##Talent Showcasing Platform##Extra Curricular Training##Spoken English Classes",
+            "idProductAmount": 3,
+            "amount": 999.0,
             "oldAmount": null,
-            "amountCode": "ONE",
-            "amountName": "1.0",
-            "idProductDuration": 5,
-            "duration": 1,
-            "durationCode": "One Day",
-            "durationName": "One Day",
+            "amountCode": "TRIPLE_NINE",
+            "amountName": "999",
+            "idProductDuration": 2,
+            "duration": 90,
+            "durationCode": "QUARTER",
+            "durationName": "QUARTERLY",
+            "couponCode": null,
+            "iosEnabled": true,
+            "isVisible": true,
+            "activeFlag": true
+          }
+        case '6months':
+          return {
+            "idProduct": 93,
+            "idProductGroup": 51,
+            "idProductLine": 11,
+            "ageGroup": "10-20",
+            "productName": "Student Plan",
+            "productCd": "AD_FREE_SUBSCRIPTION",
+            "extraCurrCategory": "NA",
+            "batchSize": 0,
+            "idProductPricing": 9,
+            "promoText": "NA",
+            "planDescription": "NA",
+            "idProductAmount": 9,
+            "amount": 1499.0,
+            "oldAmount": null,
+            "amountCode": "ONE_FOUR_NINE_NINE",
+            "amountName": "1499.0",
+            "idProductDuration": 4,
+            "duration": 180,
+            "durationCode": "HALF_YEAR",
+            "durationName": "HALF YEARLY",
+            "couponCode": null,
+            "iosEnabled": null,
+            "isVisible": null,
+            "activeFlag": true
+          }
+        case '14months':
+          return {
+            "idProduct": 1222,
+            "idProductGroup": 51,
+            "idProductLine": 11,
+            "ageGroup": "10-20",
+            "productName": "Premium plan",
+            "productCd": "ANNUAL_PREMIUM",
+            "extraCurrCategory": "NA",
+            "batchSize": 0,
+            "idProductPricing": 7,
+            "promoText": null,
+            "planDescription": "##Self-Assessment & Study Materials##Academic Live Classes for all Subjects##Access to all Academic Animated Videos##Learn from Conceptual Learning Videos##Talent Showcasing Platform##Extra Curricular Training##Spoken English Classes\n",
+            "idProductAmount": 7,
+            "amount": 1999.0,
+            "oldAmount": null,
+            "amountCode": "ONE_NINE_NINE_NINE",
+            "amountName": "1999.0",
+            "idProductDuration": 6,
+            "duration": 425,
+            "durationCode": "14MONTH_PLAN",
+            "durationName": "14MONTH PLAN",
             "couponCode": null,
             "iosEnabled": null,
             "isVisible": true,
             "activeFlag": true
           }
-        case '6months':
-          return { id: 'prod-6m', amount: 1499 }
-        case '14months':
-          return { id: 'prod-14m', amount: 1999 }
+
         default:
           return null
       }
