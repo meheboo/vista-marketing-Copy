@@ -41,7 +41,7 @@ describe('PricingCard.vue', () => {
 
     expect(wrapper.text()).toContain('6 Months Plan')
     expect(wrapper.text()).toContain('₹2,999')
-    expect(wrapper.text()).not.toContain('BEST VALUE')
+    expect(wrapper.text().toUpperCase()).not.toContain('BEST VALUE')
   })
 
   it('renders best value plan correctly', () => {
@@ -52,7 +52,7 @@ describe('PricingCard.vue', () => {
 
     expect(wrapper.text()).toContain('14 Months Plan')
     expect(wrapper.text()).toContain('₹1,999')
-    expect(wrapper.text()).toContain('BEST VALUE')
+    expect(wrapper.text().toUpperCase()).toContain('BEST VALUE')
   })
 
   it('calls handlePlanSelect on button click', async () => {

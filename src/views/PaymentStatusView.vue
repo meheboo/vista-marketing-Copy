@@ -94,10 +94,6 @@ function goBackToPricing() {
   router.push({ name: 'pricing' })
 }
 
-function retryPayment() {
-  router.push({ name: 'home', hash: '#pricing' })
-}
-
 onMounted(() => {
   verifySubscription()
 })
@@ -294,17 +290,6 @@ const isDark = computed(() => themeStore.theme === 'dark')
 
           <!-- Action Buttons -->
           <div class="space-y-3">
-            <button 
-              @click="retryPayment"
-              class="w-full py-3 px-4 rounded-[14px] text-[13px] font-bold transition-all duration-300 flex items-center justify-center gap-2"
-              :class="isDark 
-                ? 'bg-[#8B5CF6] hover:bg-[#7C3AED] text-white shadow-[0_0_20px_rgba(139,92,246,0.3)]' 
-                : 'bg-[#8B5CF6] hover:bg-[#7C3AED] text-white shadow-lg shadow-purple-200'"
-            >
-              <span class="material-symbols-outlined text-[18px]">refresh</span>
-              Try Again
-            </button>
-
             <button 
               @click="goBackToPricing"
               class="w-full py-3 px-4 rounded-[14px] text-[13px] font-bold transition-all duration-300 flex items-center justify-center gap-2 border"

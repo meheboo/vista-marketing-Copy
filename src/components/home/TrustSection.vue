@@ -8,7 +8,7 @@ const handleStartJourney = () => {
 }
 
 const trustPoints = [
-  { text: "Designed for K–10 Students", icon: "school" },
+  { text: "Designed for 9th & 10th Students", icon: "school" },
   { text: "Karnataka State Board + CBSE Support", icon: "verified_user" },
   { text: "Kannada & English Medium", icon: "language" },
   { text: "Concept Based Learning", icon: "lightbulb" },
@@ -132,19 +132,20 @@ const trustPoints = [
   max-width: 60px;
 }
 
-/* CTA Button — big gold like the reference */
+/* CTA Button — purple gradient like the reference */
 .cta-btn {
-  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 50%, #D97706 100%);
-  color: #1a0a3d;
+  background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 50%, #6D28D9 100%);
+  color: #ffffff;
   border: none;
   letter-spacing: 0.12em;
-  box-shadow: 0 6px 24px rgba(251, 191, 36, 0.4), 0 2px 8px rgba(0,0,0,0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.3), 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, brightness 0.2s ease;
 }
 
 .cta-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 32px rgba(251, 191, 36, 0.55), 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 32px rgba(139, 92, 246, 0.45), 0 4px 12px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.1);
 }
 
 .cta-btn:active {

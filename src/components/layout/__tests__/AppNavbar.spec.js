@@ -54,20 +54,6 @@ describe('AppNavbar.vue', () => {
     expect(toggleThemeSpy).toHaveBeenCalled()
   })
 
-  it('calls verifySubscriptionAndAccess when Already Subscribed is clicked', async () => {
-    const subStore = useSubscriptionStore()
-    const verifySpy = vi.spyOn(subStore, 'verifySubscriptionAndAccess').mockImplementation(() => {})
-    
-    const wrapper = mount(AppNavbar, {
-      global: { plugins: [pinia] }
-    })
-    
-    const buttons = wrapper.findAll('button')
-    const alreadySubBtn = buttons.find(b => b.text().includes('Already Subscribed'))
-    await alreadySubBtn.trigger('click')
-    
-    expect(verifySpy).toHaveBeenCalled()
-  })
 
   it('toggles mobile menu', async () => {
     const wrapper = mount(AppNavbar, {

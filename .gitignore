@@ -30,3 +30,7 @@ coverage/
 
 # Vite cache
 .vite/
+
+# Large media files
+*.mp4
+
