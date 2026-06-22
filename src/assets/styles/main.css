@@ -184,28 +184,3 @@ body {
   color: #FF4444 !important;
   transition: color 0.3s ease;
 }
-
-/* Premium Glowing Buttons matching mockup */
-.subscribe-btn-purple {
-  background: linear-gradient(90deg, #6322c7 0%, #8b5cf6 50%, #4c1d95 100%) !important;
-  color: #ffffff !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 0 15px rgba(139, 92, 246, 0.75), inset 0 0 6px rgba(255, 255, 255, 0.2) !important;
-}
-
-.subscribe-btn-purple:hover {
-  box-shadow: 0 0 22px rgba(139, 92, 246, 0.95), inset 0 0 8px rgba(255, 255, 255, 0.3) !important;
-  transform: scale(1.02);
-}
-
-.subscribe-btn-gold {
-  background: linear-gradient(90deg, #eab308 0%, #facc15 50%, #ca8a04 100%) !important;
-  color: #000000 !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 0 18px rgba(234, 179, 8, 0.8), inset 0 0 6px rgba(255, 255, 255, 0.3) !important;
-}
-
-.subscribe-btn-gold:hover {
-  box-shadow: 0 0 25px rgba(234, 179, 8, 1), inset 0 0 8px rgba(255, 255, 255, 0.4) !important;
-  transform: scale(1.02);
-}

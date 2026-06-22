@@ -31,7 +31,8 @@ vi.mock('../../services/storage', () => ({
     mockStorage.isSubscribed = false
   }),
   isLoggedIn: vi.fn(() => !!mockStorage.accessToken),
-  isSubscribed: vi.fn(() => !!mockStorage.isSubscribed)
+  isSubscribed: vi.fn(() => !!mockStorage.isSubscribed),
+  isTokenExpired: vi.fn(() => false)
 }))
 
 // Mock API services

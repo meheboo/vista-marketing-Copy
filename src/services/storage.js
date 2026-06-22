@@ -7,9 +7,10 @@ export function saveUserToLocalStorage(data) {
     subFlag && subFlag.trialFlag === true
 
   const authData = {
+    ...data,
     accessToken: data.accessToken,
     refreshToken: data.refreshToken,
-    userSurId: String(data.userSurId),
+    userSurId: Number(data.userSurId),
     firstName: data.firstName || '',
     lastName: data.lastName || '',
     mobileNumber: data.mobileNumber || '',
@@ -21,6 +22,11 @@ export function saveUserToLocalStorage(data) {
     syllabus: data.syllabusObject || null,
     classStandard: data.classStandardObject || null,
     state: data.stateObject || null,
+    classStandardObject: data.classStandardObject || null,
+    syllabusObject: data.syllabusObject || null,
+    stateObject: data.stateObject || null,
+    subscriptionFlag: subFlag || null,
+    expires_in: data.expires_in || new Date(new Date().getTime() + 24 * 60 * 60 * 1000).getTime(),
     userData: data
   }
 
@@ -67,9 +73,23 @@ export function getUserFromLocalStorage() {
   }
 }
 
+export function isTokenExpired(token) {
+  if (!token) return true
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return true
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')))
+    const expiry = payload.exp
+    if (!expiry) return false
+    return Math.floor(Date.now() / 1000) >= expiry
+  } catch (e) {
+    return true
+  }
+}
+
 export function isLoggedIn() {
   const auth = getUserFromLocalStorage()
-  return !!auth.accessToken
+  return !!auth.accessToken && !isTokenExpired(auth.accessToken)
 }
 
 export function isSubscribed() {

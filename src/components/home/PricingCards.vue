@@ -1,5 +1,4 @@
 <script setup>
-import { onMounted } from 'vue'
 import { pricingPlans } from '../../data/pricingPlans'
 import PricingCard from './PricingCard.vue'
 import { useSubscriptionStore } from '../../stores/subscription'
@@ -7,11 +6,6 @@ import { useThemeStore } from '../../stores/theme'
 
 const subscriptionStore = useSubscriptionStore()
 const themeStore = useThemeStore()
-
-onMounted(() => {
-  // subscriptionStore.fetchSubscriptionProducts()
-  subscriptionStore.checkExistingSubscription()
-})
 </script>
 
 <template>

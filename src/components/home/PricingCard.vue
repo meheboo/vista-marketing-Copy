@@ -138,22 +138,27 @@ const isFeatureIncluded = (feat) => {
       v-else
       @click.stop="subscriptionStore.handlePlanSelect(plan.id)"
       :class="[
-        plan.id !== '14months' ? 'subscribe-btn-purple' : 'subscribe-btn-gold',
-        'w-full py-2 px-4 text-[9px] md:text-[9.5px] font-black tracking-widest transition-all duration-300 relative z-10 rounded-full uppercase flex items-center justify-center gap-2.5 active:scale-95 md:mt-auto'
+        'w-full py-2.5 md:py-2 px-3 text-[9px] md:text-[8px] lg:text-[9.5px] font-black tracking-widest transition-all duration-300 relative z-10 border border-white/80 shadow-lg rounded-full uppercase flex items-center justify-center gap-2.5 active:scale-95 md:mt-auto',
+        plan.id !== '14months'
+          ? 'bg-gradient-to-r from-[#8B5CF6] to-[#5B21B6] text-white hover:brightness-110 shadow-purple-500/20'
+          : 'bg-gradient-to-r from-[#FCD34D] via-[#F59E0B] to-[#D97706] text-black hover:brightness-110 shadow-amber-500/20'
       ]"
     >
-      <template v-if="plan.id !== '14months'">
-        <span class="flex items-center justify-center shrink-0 w-[16px] h-[16px] rounded-full bg-white text-[#7C3AED]">
-          <span class="material-symbols-outlined text-[11px] font-black" style="font-variation-settings: 'FILL' 1, 'wght' 700">arrow_forward</span>
-        </span>
-        <span>SUBSCRIBE NOW</span>
-      </template>
-      <template v-else>
-        <span>SUBSCRIBE NOW</span>
-        <span class="flex items-center justify-center shrink-0 w-[16px] h-[16px] rounded-full bg-black text-[#EAB308]">
-          <span class="material-symbols-outlined text-[11px] font-black" style="font-variation-settings: 'FILL' 1, 'wght' 700">arrow_forward</span>
-        </span>
-      </template>
+      <!-- Left icon for standard plans -->
+      <span v-if="plan.id !== '14months'" class="w-4 h-4 md:w-5 md:h-5 bg-white rounded-full flex items-center justify-center shrink-0 shadow-sm">
+        <svg class="w-2 md:w-2.5 h-2 md:h-2.5 text-[#6D28D9]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </span>
+
+      <span>SUBSCRIBE NOW</span>
+
+      <!-- Right icon for best value plan -->
+      <span v-if="plan.id === '14months'" class="w-4 h-4 md:w-5 md:h-5 bg-black rounded-full flex items-center justify-center shrink-0 shadow-sm">
+        <svg class="w-2 md:w-2.5 h-2 md:h-2.5 text-[#F59E0B]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </span>
     </button>
 
     <!-- Trust Badges inside Plan Card (hidden on desktop to reduce height) -->

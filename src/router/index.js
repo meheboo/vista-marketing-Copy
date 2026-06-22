@@ -33,9 +33,10 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
-      path: '/payment-callback',
-      name: 'payment-callback',
-      component: () => import('../pages/payment-callback.vue')
+      path: '/payment-status',
+      name: 'payment-status',
+      component: defineAsyncComponent(() => import('../views/PaymentStatusView.vue')),
+      meta: { requiresAuth: true }
     },
     {
       path: '/:pathMatch(.*)*',

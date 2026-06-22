@@ -75,15 +75,7 @@ onUnmounted(() => {
       <!-- Right: Chips & Toggle -->
       <div class="flex-1 flex items-center justify-end gap-2 sm:gap-3 mobile-menu-container">
         
-        <!-- Already Subscribed Button (Always visible on navbar) -->
-        <button 
-          @click="subscriptionStore.verifySubscriptionAndAccess"
-          class="flex items-center gap-1 sm:gap-2 bg-transparent text-[var(--text-primary)] border border-[#8B5CF6] px-2 sm:px-4 py-1 sm:py-1.5 rounded-[12px] text-[9px] sm:text-[10px] font-black uppercase tracking-tight hover:bg-[#8B5CF6]/10 active:scale-95 transition-all"
-        >
-          <span class="material-symbols-outlined text-[13px] text-[#A78BFA]" style="font-variation-settings: 'FILL' 1">star</span>
-          <span class="hidden sm:inline">Already Subscribed? Click Here</span>
-          <span class="inline sm:hidden">Already Subscribed</span>
-        </button>
+
 
         <!-- Desktop Only Items -->
         <div class="hidden md:flex items-center gap-3">
@@ -181,14 +173,7 @@ onUnmounted(() => {
 
         <!-- Action Buttons -->
         <div class="flex flex-col gap-2">
-          <!-- Already Subscribed -->
-          <button 
-            @click="subscriptionStore.verifySubscriptionAndAccess(); isMobileMenuOpen = false"
-            class="w-full flex items-center justify-center gap-2 bg-transparent text-[var(--text-primary)] border border-[#8B5CF6] py-2 rounded-xl text-[10px] font-black uppercase tracking-tight hover:bg-[#8B5CF6]/10 active:scale-95 transition-all"
-          >
-            <span class="material-symbols-outlined text-[13px] text-[#A78BFA]" style="font-variation-settings: 'FILL' 1">star</span>
-            Already Subscribed? Click Here
-          </button>
+
 
           <div class="flex gap-2">
             <!-- Theme Switcher -->
@@ -287,13 +272,7 @@ onUnmounted(() => {
 
         <!-- Action Buttons -->
         <div class="flex flex-col gap-2 w-full">
-          <button 
-            @click="() => { subscriptionStore.verifySubscriptionAndAccess(); isMobileMenuOpen = false; }"
-            class="flex items-center justify-between w-full px-4 py-3 rounded-xl border border-[#8B5CF6] text-[11px] font-bold uppercase tracking-widest text-[var(--text-primary)] hover:bg-[#8B5CF6]/10 transition-all"
-          >
-            <span>Already Subscribed?</span>
-            <span class="material-symbols-outlined text-[16px] text-[#A78BFA]">star</span>
-          </button>
+
           
           <button 
             @click="scrollToPlans"
