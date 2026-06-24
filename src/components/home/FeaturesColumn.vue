@@ -183,7 +183,7 @@ const features = [
 
           <!-- BACK FACE: Details on Hover -->
           <div 
-            class="flip-back backdrop-blur-md rounded-[14px] p-4 flex flex-col items-center text-center justify-center gap-1.5 h-full w-full overflow-hidden transition-all duration-300"
+            class="flip-back backdrop-blur-md rounded-[14px] p-2.5 md:p-4 flex flex-col items-center text-center justify-center h-full w-full overflow-hidden transition-all duration-300"
             :style="{ 
               background: themeStore.theme === 'dark'
                 ? `linear-gradient(135deg, rgba(30, 20, 50, 0.75) 0%, rgba(15, 10, 30, 0.95) 100%)`
@@ -192,14 +192,8 @@ const features = [
               boxShadow: themeStore.theme === 'dark' ? 'none' : `0 4px 15px rgba(0,0,0,0.05)`
             }"
           >
-            <div class="flex flex-col items-center">
-              <h3 class="text-[11px] font-black uppercase tracking-tight"
-                  :class="themeStore.theme === 'dark' ? 'text-white' : 'text-gray-900'">{{ f.title }}</h3>
-              <span class="text-[9px] font-black uppercase tracking-widest mt-1" :style="{ color: f.bg }">{{ f.category }}</span>
-            </div>
-            <div class="w-10 h-px my-1 md:my-2" :class="themeStore.theme === 'dark' ? 'bg-white/20' : 'bg-gray-200'"></div>
-            <p class="text-[8px] leading-[1.4] font-bold px-2"
-               :class="themeStore.theme === 'dark' ? 'text-white/80' : 'text-gray-700'">{{ f.description }}</p>
+            <p class="text-[9px] md:text-[11px] leading-snug font-bold px-2.5"
+               :style="{ color: f.bg }">{{ f.description }}</p>
           </div>
           
         </div>
@@ -244,10 +238,30 @@ const features = [
   height: 100%;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.flip-front {
+  opacity: 1;
+  z-index: 2;
 }
 
 .flip-back {
   transform: rotateY(180deg);
+  opacity: 0;
+  z-index: 1;
+}
+
+.flip-card:hover .flip-front,
+.flip-card.is-flipped .flip-front {
+  opacity: 0;
+  z-index: 1;
+}
+
+.flip-card:hover .flip-back,
+.flip-card.is-flipped .flip-back {
+  opacity: 1;
+  z-index: 2;
 }
 
 /* Dotted Pattern Overlay */
@@ -316,21 +330,14 @@ const features = [
   }
 
   /* Scale down back face text for mobile */
-  .flip-back h3 {
-    font-size: 8px !important;
-  }
-  
-  .flip-back span {
-    font-size: 7px !important;
+  .flip-back {
+    padding: 6px !important;
   }
   
   .flip-back p {
-    font-size: 6.5px !important;
-    padding: 0 4px !important;
-  }
-  
-  .flip-back .w-10 {
-    width: 20px !important;
+    font-size: 7.5px !important;
+    line-height: 1.25 !important;
+    padding: 0 2px !important;
   }
 }
 
@@ -346,6 +353,16 @@ const features = [
   
   .flip-front {
     padding: 4px 2px !important;
+  }
+  
+  .flip-back {
+    padding: 4px !important;
+  }
+
+  .flip-back p {
+    font-size: 6.8px !important;
+    line-height: 1.15 !important;
+    padding: 0 1px !important;
   }
   
   .feat-card h3 {
