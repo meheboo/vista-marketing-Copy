@@ -27,81 +27,82 @@ const features = [
     title: "ACADEMICS",
     category: "Board Support",
     desc: "Maths, Science, Social\nEnglish, Kannada, Hindi & more",
-    description: "Expert guidance for K-10 students in all core subjects.",
+    description: "Expert K-10 guidance in all core subjects.",
     icon: "school",
-    bg: "#3B82F6", // Blue
+    bg: "#3B82F6",
   },
   {
     title: "ANIMATED VIDEOS",
     category: "Visual Learning",
     desc: "Concepts in easy\n& engaging way",
-    description: "Engaging animated lessons that make concepts crystal clear.",
+    description: "Animated lessons that make concepts clear.",
     icon: "play_circle",
-    bg: "#A855F7", // Purple
+    bg: "#A855F7",
   },
   {
     title: "RECORDED CLASSES",
     category: "Flexibility",
     desc: "Learn anytime,\nanywhere",
-    description: "Access high-quality recorded sessions whenever you need.",
+    description: "High-quality sessions, anytime you need.",
     icon: "videocam",
-    bg: "#F97316", // Orange
+    bg: "#F97316",
   },
   {
     title: "STUDY MATERIALS",
     category: "Resources",
     desc: "Chapter-wise notes\n& PDFs",
-    description: "Comprehensive notes and practice PDFs for quick revision.",
+    description: "Notes & practice PDFs for quick revision.",
     icon: "description",
-    bg: "#10B981", // Green
+    bg: "#10B981",
   },
   {
     title: "TESTS & ASSESSMENTS",
     category: "Practice",
     desc: "Practice, Analyze\n& Improve",
-    description: "Smart tests with detailed analytics to track your progress.",
-    icon: "check_box", 
-    bg: "#EF4444", // Red
+    description: "Smart tests to track your progress.",
+    icon: "check_box",
+    bg: "#EF4444",
   },
   {
     title: "SPOKEN ENGLISH",
     category: "Language",
     desc: "Basic, Advanced &\nBusiness English",
-    description: "Build fluency and confidence in English communication.",
+    description: "Build fluency & confidence in English.",
     icon: "mic",
-    bg: "#8B5CF6", // Indigo/Purple
+    bg: "#8B5CF6",
   },
   {
     title: "CODING",
     category: "Future Skills",
     desc: "From basics to\nreal-world skills",
-    description: "Learn logical thinking and software development through projects.",
+    description: "Learn coding through hands-on projects.",
     icon: "code",
-    bg: "#0EA5E9", // Light Blue
+    bg: "#0EA5E9",
   },
   {
     title: "COMMUNICATION",
     category: "Soft Skills",
     desc: "Grammar, Vocabulary\n& Confidence",
-    description: "Master the art of expression and improve your body language.",
+    description: "Express better & improve body language.",
     icon: "chat",
-    bg: "#14B8A6", // Teal
+    bg: "#14B8A6",
   },
   {
     title: "CREATIVE LEARNING",
     category: "Arts & Hobbies",
     desc: "Music, Guitar,\nDrawing & more",
-    description: "Explore your creative side with Music, Drawing and more.",
+    description: "Explore Music, Drawing & more.",
     icon: "palette",
-    bg: "#EAB308", // Yellow
+    bg: "#EAB308",
   },
   {
     title: "& MANY MORE",
     category: "Future Skills",
     desc: "Future Skills for\na Bright Future",
-    description: "Future Skills for a Bright Future",
+    description: "Future Skills for a Bright Future.",
     icon: "more_horiz",
-    bg: "#3B2D54", // Deep Purple-Grey
+    bg: "#3B2D54",
+    textColor: "#ffffff",
   }
 ]
 </script>
@@ -183,7 +184,7 @@ const features = [
 
           <!-- BACK FACE: Details on Hover -->
           <div 
-            class="flip-back backdrop-blur-md rounded-[14px] p-4 flex flex-col items-center text-center justify-center gap-1.5 h-full w-full overflow-hidden transition-all duration-300"
+            class="flip-back backdrop-blur-md rounded-[14px] p-2.5 md:p-4 flex flex-col items-center text-center justify-center h-full w-full overflow-hidden transition-all duration-300"
             :style="{ 
               background: themeStore.theme === 'dark'
                 ? `linear-gradient(135deg, rgba(30, 20, 50, 0.75) 0%, rgba(15, 10, 30, 0.95) 100%)`
@@ -192,14 +193,8 @@ const features = [
               boxShadow: themeStore.theme === 'dark' ? 'none' : `0 4px 15px rgba(0,0,0,0.05)`
             }"
           >
-            <div class="flex flex-col items-center">
-              <h3 class="text-[11px] font-black uppercase tracking-tight"
-                  :class="themeStore.theme === 'dark' ? 'text-white' : 'text-gray-900'">{{ f.title }}</h3>
-              <span class="text-[9px] font-black uppercase tracking-widest mt-1" :style="{ color: f.bg }">{{ f.category }}</span>
-            </div>
-            <div class="w-10 h-px my-1 md:my-2" :class="themeStore.theme === 'dark' ? 'bg-white/20' : 'bg-gray-200'"></div>
-            <p class="text-[8px] leading-[1.4] font-bold px-2"
-               :class="themeStore.theme === 'dark' ? 'text-white/80' : 'text-gray-700'">{{ f.description }}</p>
+            <p class="text-[9px] md:text-[11px] leading-snug font-bold px-2.5"
+               :style="{ color: f.textColor && themeStore.theme === 'dark' ? f.textColor : f.bg }">{{ f.description }}</p>
           </div>
           
         </div>
@@ -244,10 +239,30 @@ const features = [
   height: 100%;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.flip-front {
+  opacity: 1;
+  z-index: 2;
 }
 
 .flip-back {
   transform: rotateY(180deg);
+  opacity: 0;
+  z-index: 1;
+}
+
+.flip-card:hover .flip-front,
+.flip-card.is-flipped .flip-front {
+  opacity: 0;
+  z-index: 1;
+}
+
+.flip-card:hover .flip-back,
+.flip-card.is-flipped .flip-back {
+  opacity: 1;
+  z-index: 2;
 }
 
 /* Dotted Pattern Overlay */
@@ -316,21 +331,14 @@ const features = [
   }
 
   /* Scale down back face text for mobile */
-  .flip-back h3 {
-    font-size: 8px !important;
-  }
-  
-  .flip-back span {
-    font-size: 7px !important;
+  .flip-back {
+    padding: 6px !important;
   }
   
   .flip-back p {
-    font-size: 6.5px !important;
-    padding: 0 4px !important;
-  }
-  
-  .flip-back .w-10 {
-    width: 20px !important;
+    font-size: 7.5px !important;
+    line-height: 1.25 !important;
+    padding: 0 2px !important;
   }
 }
 
@@ -346,6 +354,16 @@ const features = [
   
   .flip-front {
     padding: 4px 2px !important;
+  }
+  
+  .flip-back {
+    padding: 4px !important;
+  }
+
+  .flip-back p {
+    font-size: 6.8px !important;
+    line-height: 1.15 !important;
+    padding: 0 1px !important;
   }
   
   .feat-card h3 {

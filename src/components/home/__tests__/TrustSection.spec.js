@@ -19,7 +19,7 @@ describe('TrustSection.vue', () => {
 
   it('renders feature highlights', () => {
     const wrapper = mount(TrustSection, { global: { plugins: [pinia] } })
-    expect(wrapper.text()).toContain('Designed for K–10 Students')
+    expect(wrapper.text()).toContain('Designed for 9th & 10th Students')
     expect(wrapper.text()).toContain('Karnataka State Board + CBSE Support')
   })
 

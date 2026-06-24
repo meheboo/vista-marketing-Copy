@@ -1,5 +1,8 @@
 <script setup>
 import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { useThemeStore } from '../../stores/theme'
+
+const themeStore = useThemeStore()
 
 const currentVideoIndex = ref(0)
 const videoElement = ref(null)
@@ -57,7 +60,7 @@ const videos = [
   { 
     headline: "Media Recognition.", 
     subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
-    src: "/Vistas Learning App Coming Live on News 1st.mp4"
+    src: "/Vistas Learning App Coming Live on News 1st (1).mp4"
   },
   { 
     headline: "Exam Preparation.", 
@@ -113,6 +116,14 @@ const handleVideoEnded = () => {
   currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
 }
 
+const switchVideo = (index) => {
+  if (index === currentVideoIndex.value) return
+  currentVideoIndex.value = index
+  // Reset auto-slide timer
+  if (autoSlideTimer) clearInterval(autoSlideTimer)
+  startAutoSlide()
+}
+
 const stats = [
   { line1: "15,000+", line2: "Videos", icon: "play_circle" },
   { line1: "Expert", line2: "Teachers", icon: "school" },
@@ -153,12 +164,7 @@ onUnmounted(() => {
     <div class="video-player-container-skeleton relative flex-grow bg-[#1a0a3d]/60 border border-[var(--border-light)] rounded-[14px] min-h-[220px] md:min-h-0 flex items-center justify-center">
       <span class="material-symbols-outlined text-purple-600/40 text-[48px] animate-spin">progress_activity</span>
     </div>
-    <div class="flex justify-center gap-[8px] py-[12px]">
-      <div v-for="i in 3" :key="i" class="w-2.5 h-2.5 rounded-full bg-purple-900/40"></div>
-    </div>
-    <div class="h-12 bg-[#1a0a3d]/60 border border-[var(--border-light)] rounded-[12px] w-full"></div>
   </div>
-
   <div v-else class="flex flex-col h-full">
     <!-- Video Player Section -->
     <div class="video-player-container relative group flex-grow bg-black rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] min-h-0">
@@ -186,28 +192,6 @@ onUnmounted(() => {
       <!-- Gradient Overlay (Flux Deep) -->
       <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-main)]/80 via-[var(--bg-main)]/20 to-transparent pointer-events-none"></div>
       
-      <!-- Video Content Overlay -->
-      <div class="absolute inset-0 p-6 flex flex-col justify-center pointer-events-none">
-        <div class="video-text-overlay max-w-[55%] space-y-4">
-          <!-- Logo -->
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 bg-[var(--bg-secondary)]/50 backdrop-blur-md border border-[var(--border-light)] rounded-lg flex items-center justify-center shadow-sm">
-              <span class="material-symbols-outlined text-[var(--accent-purple)] text-[16px]" style="font-variation-settings: 'FILL' 1">school</span>
-            </div>
-            <span class="text-[var(--text-primary)] text-[10px] font-black tracking-[0.15em] uppercase">Vistas Learning</span>
-          </div>
-          
-          <!-- Headline (Dynamic) -->
-          <div class="transition-all duration-500 transform">
-            <p class="text-[var(--text-primary)] text-[26px] font-black leading-[1.15] tracking-tight italic drop-shadow-lg">
-              {{ videos[currentVideoIndex].headline }}
-            </p>
-            <p class="text-[var(--accent-purple)] text-[24px] font-black leading-[1.15] tracking-tight whitespace-pre-line drop-shadow-lg">
-              {{ videos[currentVideoIndex].subheadline }}
-            </p>
-          </div>
-        </div>
-      </div>
 
       <!-- Play/Pause Button (Center) -->
       <div 
@@ -248,36 +232,32 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Dot Pagination Indicators -->
-    <div class="flex justify-center items-center gap-[8px] py-[12px]">
-      <button 
-        v-for="(video, index) in videos" 
+
+
+
+    <!-- Dot Indicators -->
+    <div class="flex items-center justify-center gap-1.5 shrink-0 py-0.5">
+      <button
+        v-for="(video, index) in videos"
         :key="index"
-        @click="currentVideoIndex = index"
-        :aria-label="'Go to video slide ' + (index + 1)"
-        class="w-6 h-6 flex items-center justify-center cursor-pointer z-20"
-      >
-        <span 
-          class="transition-all duration-300 rounded-full"
-          :style="{
-            width: currentVideoIndex === index ? '8px' : '6px',
-            height: currentVideoIndex === index ? '8px' : '6px',
-            backgroundColor: currentVideoIndex === index ? '#7B2FBE' : 'transparent',
-            border: currentVideoIndex === index ? 'none' : '1.5px solid #888'
-          }"
-        ></span>
-      </button>
+        @click="switchVideo(index)"
+        class="rounded-full transition-all duration-300 cursor-pointer hover:scale-125 focus:outline-none"
+        :class="index === currentVideoIndex
+          ? 'w-2 h-2 bg-[var(--accent-purple)]'
+          : themeStore.theme === 'dark' ? 'w-1.5 h-1.5 bg-white/30 hover:bg-white/60' : 'w-1.5 h-1.5 bg-black/30 hover:bg-black/60'"
+        :aria-label="`Switch to video ${index + 1}`"
+      ></button>
     </div>
 
     <!-- Stats Bar -->
-    <div class="stats-bar hidden md:flex items-center justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-[12px] px-5 py-2.5 shrink-0 shadow-lg">
-      <div v-for="stat in stats" :key="stat.line1" class="flex items-center gap-2 group">
-        <div class="w-7 h-7 rounded-full bg-[var(--bg-main)] border border-[var(--border-light)] flex items-center justify-center group-hover:scale-110 transition-transform">
-          <span class="material-symbols-outlined text-[18px] text-[var(--accent-purple)]" style="font-variation-settings: 'FILL' 1">{{ stat.icon }}</span>
+    <div class="stats-bar hidden md:flex items-center justify-between bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-[12px] px-4 py-1.5 shrink-0 shadow-lg">
+      <div v-for="stat in stats" :key="stat.line1" class="flex items-center gap-1.5 group">
+        <div class="w-5 h-5 rounded-full bg-[var(--bg-main)] border border-[var(--border-light)] flex items-center justify-center group-hover:scale-110 transition-transform">
+          <span class="material-symbols-outlined text-[13px] text-[var(--accent-purple)]" style="font-variation-settings: 'FILL' 1">{{ stat.icon }}</span>
         </div>
         <div class="flex flex-col leading-none">
-          <span class="text-[10px] font-black text-[var(--text-primary)]">{{ stat.line1 }}</span>
-          <span class="text-[9px] font-bold text-[var(--text-secondary)]">{{ stat.line2 }}</span>
+          <span class="text-[9px] font-black text-[var(--text-primary)]">{{ stat.line1 }}</span>
+          <span class="text-[8px] font-bold text-[var(--text-secondary)]">{{ stat.line2 }}</span>
         </div>
       </div>
     </div>

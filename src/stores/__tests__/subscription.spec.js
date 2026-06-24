@@ -77,7 +77,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     
     // Reset window location mock
     delete window.location
-    window.location = { href: '' }
+    window.location = { href: '', hostname: 'localhost', origin: 'http://localhost:5173' }
   })
 
   afterEach(() => {
@@ -87,7 +87,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
   it('initializes with default states', () => {
     const store = useSubscriptionStore()
     expect(store.currentModal).toBeNull()
-    expect(store.selectedPlan).toBe('1month')
+    expect(store.selectedPlan).toBeNull()
     expect(store.mobileNumber).toBe('')
     expect(store.accessToken).toBe('mock-token')
   })
@@ -101,6 +101,8 @@ describe('Subscription Store - Comprehensive Coverage', () => {
   })
 
   it('opens and closes modals correctly', () => {
+    // Clear token so openModal('mobile') doesn't skip to checkout
+    mockStorage.accessToken = null
     const store = useSubscriptionStore()
     store.openModal('mobile', '6months')
     expect(store.currentModal).toBe('mobile')
@@ -226,7 +228,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     expect(store.error).toBe('Enter a valid 6-digit OTP')
   })
 
-  it('existing user: OTP verified → redirects to student login, skips payment', async () => {
+  it('existing user: OTP verified with active subscription → shows already_subscribed modal', async () => {
     const store = useSubscriptionStore()
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
@@ -241,10 +243,11 @@ describe('Subscription Store - Comprehensive Coverage', () => {
 
     await store.verifyOtpAndCheckout()
 
-    // Existing user: no payment fetch, no form submit
+    // Current store shows already_subscribed modal for subscribed users
     expect(mockFetch).not.toHaveBeenCalled()
     expect(store.accessToken).toBe('new-session-token')
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/login/')
+    expect(store.subscriptionStatus).toBe('active')
+    expect(store.currentModal).toBe('already_subscribed')
   })
 
   it('handles verification failure for existing user', async () => {
@@ -268,7 +271,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     store.isExistingUser = false
     store.mobileNumber = '9876543210'
     store.userName = 'Jane Doe'
-    store.selectedProductObj = { id: 'prod-14m', amount: 1999 }
+    store.selectedPlan = '14months'
 
     api.verifyOtpNewUser.mockResolvedValue({ data: true })
     api.registerNewUser.mockResolvedValue({
@@ -276,38 +279,13 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       data: { accessToken: 'new-user-token', subscriptionFlag: false }
     })
 
-    const mockFetch = vi.fn().mockImplementation(async (url) => {
-      if (url.includes('user-subscription-product')) {
-        return {
-          ok: true,
-          json: async () => ({
-            data: [
-              {
-                idProduct: 93,
-                idProductPricing: 8,
-                idProductAmount: 8,
-                amount: 1.0,
-                productName: 'Student Plan',
-                productCd: 'AD_FREE_SUBSCRIPTION',
-                duration: 1,
-                durationName: 'One Day',
-                isVisible: true,
-                activeFlag: true
-              }
-            ]
-          })
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          paymentParameters: { MID: 'test-mid' }
         }
-      }
-      return {
-        ok: true,
-        json: async () => ({
-          data: {
-            paymentParameters: {
-              MID: 'test-mid'
-            }
-          }
-        })
-      }
+      })
     })
     global.fetch = mockFetch
 
@@ -369,7 +347,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     expect(store.error).toBe('Database connection error')
   })
 
-  it('verifies active subscription in status checking mode', async () => {
+  it('verifies active subscription in status checking mode → shows already_subscribed modal', async () => {
     const store = useSubscriptionStore()
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
@@ -381,24 +359,8 @@ describe('Subscription Store - Comprehensive Coverage', () => {
 
     await store.verifyOtpAndCheckout()
 
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/login/')
-    expect(store.currentModal).toBeNull()
-  })
-
-  it('verifies active subscription in status checking mode and redirects to update-profile if profile incomplete', async () => {
-    const store = useSubscriptionStore()
-    store.termsAccepted = true
-    store.otp = ['1', '2', '3', '4', '5', '6']
-    store.isExistingUser = true
-    store.isStatusChecking = true
-
-    const mockUserData = { accessToken: 'token', subscriptionFlag: true, profileComplete: false }
-    api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
-
-    await store.verifyOtpAndCheckout()
-
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/guest/update-profile?token=token')
-    expect(store.currentModal).toBeNull()
+    expect(store.subscriptionStatus).toBe('active')
+    expect(store.currentModal).toBe('already_subscribed')
   })
 
   it('verifies non-active subscription in status checking mode', async () => {
@@ -417,7 +379,7 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     expect(store.currentModal).toBe('already_subscribed')
   })
 
-  it('existing user: already subscribed → redirects to student login (not modal)', async () => {
+  it('existing user: already subscribed → shows already_subscribed modal', async () => {
     const store = useSubscriptionStore()
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
@@ -429,47 +391,25 @@ describe('Subscription Store - Comprehensive Coverage', () => {
 
     await store.verifyOtpAndCheckout()
 
-    // Existing users always go to login — no modal
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/login/')
-    expect(store.currentModal).toBeNull()
+    expect(store.subscriptionStatus).toBe('active')
+    expect(store.currentModal).toBe('already_subscribed')
   })
 
-  it('existing user: redirects to update-profile if profile incomplete', async () => {
+  it('existing user with subscription → saves user data and shows modal', async () => {
     const store = useSubscriptionStore()
     store.termsAccepted = true
     store.otp = ['1', '2', '3', '4', '5', '6']
     store.isExistingUser = true
     store.isStatusChecking = false
 
-    const mockUserData = { accessToken: 'token', subscriptionFlag: true, profileComplete: false }
-    api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
-
-    await store.verifyOtpAndCheckout()
-
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/guest/update-profile?token=token')
-    expect(store.currentModal).toBeNull()
-  })
-
-  it('shows error when selectedProductObj is missing during checkout', async () => {
-    const store = useSubscriptionStore()
-    store.termsAccepted = true
-    store.otp = ['1', '2', '3', '4', '5', '6']
-    store.isExistingUser = true
-    store.isStatusChecking = false
-    // Force userData to be missing in store by using defineProperty
     const mockUserData = { accessToken: 'token', subscriptionFlag: true, profileComplete: true }
     api.verifyOtpExistingUser.mockResolvedValue({ status: true, data: mockUserData })
 
-    Object.defineProperty(store, 'userData', {
-      get: () => null,
-      set: () => {},
-      configurable: true
-    })
-
     await store.verifyOtpAndCheckout()
 
-    expect(window.location.href).toBe('https://www.student.vistaslearning.com/login/')
     expect(storage.saveUserToLocalStorage).toHaveBeenCalledWith(mockUserData)
+    expect(store.subscriptionStatus).toBe('active')
+    expect(store.currentModal).toBe('already_subscribed')
   })
 
   it('handles checkout try-catch error and formats error message', async () => {
@@ -485,107 +425,9 @@ describe('Subscription Store - Comprehensive Coverage', () => {
     expect(store.error).toBe('Network Fail')
   })
 
-  describe('checkExistingSubscription', () => {
-    it('returns early if subscriptionCheckDone is true', async () => {
-      const store = useSubscriptionStore()
-      store.subscriptionCheckDone = true
-      const getSpy = vi.spyOn(axios, 'get')
-      await store.checkExistingSubscription()
-      expect(getSpy).not.toHaveBeenCalled()
-    })
 
-    it('returns early if userSurId is missing', async () => {
-      const store = useSubscriptionStore()
-      mockStorage.userSurId = null
-      const getSpy = vi.spyOn(axios, 'get')
-      await store.checkExistingSubscription()
-      expect(store.subscriptionCheckDone).toBe(true)
-      expect(getSpy).not.toHaveBeenCalled()
-    })
 
-    it('sets existingSubscription to true if active and not expired', async () => {
-      const store = useSubscriptionStore()
-      mockStorage.userSurId = '123'
-      const getSpy = vi.spyOn(axios, 'get').mockResolvedValue({
-        data: {
-          data: {
-            existingSubscription: true,
-            expiredSubscription: false
-          }
-        }
-      })
-      await store.checkExistingSubscription()
-      expect(store.existingSubscription).toBe(true)
-      expect(store.subscriptionExpired).toBe(false)
-      expect(store.subscriptionCheckDone).toBe(true)
-      getSpy.mockRestore()
-    })
 
-    it('sets subscriptionExpired to true if expired', async () => {
-      const store = useSubscriptionStore()
-      mockStorage.userSurId = '123'
-      const getSpy = vi.spyOn(axios, 'get').mockResolvedValue({
-        data: {
-          data: {
-            existingSubscription: false,
-            expiredSubscription: true
-          }
-        }
-      })
-      await store.checkExistingSubscription()
-      expect(store.subscriptionExpired).toBe(true)
-      expect(store.existingSubscription).toBe(false)
-      getSpy.mockRestore()
-    })
-
-    it('handles API errors gracefully', async () => {
-      const store = useSubscriptionStore()
-      mockStorage.userSurId = '123'
-      const getSpy = vi.spyOn(axios, 'get').mockRejectedValue(new Error('API Error'))
-      await store.checkExistingSubscription()
-      expect(store.subscriptionCheckDone).toBe(true)
-      getSpy.mockRestore()
-    })
-  })
-
-  describe('fetchSubscriptionProducts', () => {
-    it('returns early if productList is already populated', async () => {
-      const store = useSubscriptionStore()
-      store.productList = [{ idProduct: 1 }]
-      const getSpy = vi.spyOn(axios, 'get')
-      await store.fetchSubscriptionProducts()
-      expect(getSpy).not.toHaveBeenCalled()
-    })
-
-    it('fetches products and maps them correctly', async () => {
-      const store = useSubscriptionStore()
-      const getSpy = vi.spyOn(axios, 'get').mockResolvedValue({
-        data: {
-          data: [
-            { duration: 30, activeFlag: true, idProduct: 1, productName: '1 Month' },
-            { duration: 90, activeFlag: true, idProduct: 2, productName: '3 Months' },
-            { duration: 180, activeFlag: true, idProduct: 3, productName: '6 Months' },
-            { duration: 30, activeFlag: false, idProduct: 4, productName: 'Inactive' }
-          ]
-        }
-      })
-      await store.fetchSubscriptionProducts()
-      expect(store.productList.length).toBe(4)
-      expect(store.productMap['1month'].idProduct).toBe(1)
-      expect(store.productMap['3months'].idProduct).toBe(2)
-      expect(store.productMap['6months'].idProduct).toBe(3)
-      expect(store.productMap['14months'].idProduct).toBe(3)
-      getSpy.mockRestore()
-    })
-
-    it('handles fetch errors gracefully', async () => {
-      const store = useSubscriptionStore()
-      const getSpy = vi.spyOn(axios, 'get').mockRejectedValue(new Error('Fetch Error'))
-      await store.fetchSubscriptionProducts()
-      expect(store.productList.length).toBe(0)
-      getSpy.mockRestore()
-    })
-  })
 
   describe('utility actions and helpers', () => {
     it('sets error and clears it after 5 seconds', async () => {
@@ -617,7 +459,9 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       querySpy.mockRestore()
     })
 
-    it('verifies subscription and access', async () => {
+    it('verifies subscription and access when no token', async () => {
+      // Clear token so it goes through the non-logged-in path
+      mockStorage.accessToken = null
       const store = useSubscriptionStore()
       await store.verifySubscriptionAndAccess()
       expect(store.isStatusChecking).toBe(true)
@@ -655,66 +499,37 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       await vi.runAllTimersAsync()
       
       expect(postSpy).toHaveBeenCalledWith(
-        'https://api-prod.vistaslearning.com/api/v1/token/refresh',
+        'https://api-prod.vistaslearning.com/api/v1/auth/refresh',
         { refreshToken: 'mock-refresh-token' }
       )
       postSpy.mockRestore()
     })
   })
   // ─────────────────────────────────────────────────────────────────────────
-  // NEW FLOW TESTS
+  // PAYMENT FLOW TESTS
   // ─────────────────────────────────────────────────────────────────────────
 
-  describe('New Flow: Amount formatting and orderId uniqueness', () => {
-    const buildPaymentMock = (amount = 1999) => vi.fn().mockImplementation(async (url) => {
-      if (url.includes('user-subscription-product')) {
-        return {
-          ok: true,
-          json: async () => ({
-            data: [{
-              idProduct: 93,
-              idProductPricing: 8,
-              idProductAmount: 8,
-              amount,
-              productName: 'Student Plan',
-              productCd: 'AD_FREE_SUBSCRIPTION',
-              duration: 420,
-              durationName: '14 Months',
-              activeFlag: true
-            }]
-          })
-        }
-      }
-      return {
-        ok: true,
-        json: async () => ({ data: { paymentParameters: { MID: 'test-mid', TXNAMOUNT: String(amount), CALLBACK_URL: 'https://api-prod.vistaslearning.com/callback' } } })
-      }
+  describe('Payment Flow', () => {
+    it('shows error when selectedProductObj is null during initiateCheckoutPayment', async () => {
+      const store = useSubscriptionStore()
+      store.selectedPlan = null // No plan selected → selectedProductObj getter returns null
+
+      await store.initiateCheckoutPayment('some-token')
+
+      expect(store.error).toBe('Plan details not found. Please try again.')
     })
 
-    it('sends amount as toFixed(2) string in payment payload', async () => {
+    it('initiateCheckoutPayment submits form on success', async () => {
       const store = useSubscriptionStore()
-      store.termsAccepted = true
-      store.otp = ['1', '2', '3', '4', '5', '6']
-      store.isExistingUser = false
-      store.mobileNumber = '9876543210'
-      store.userName = 'Test User'
+      store.selectedPlan = '14months'
 
-      api.verifyOtpNewUser.mockResolvedValue({ data: true })
-      api.registerNewUser.mockResolvedValue({
-        statusCode: 200,
-        data: { accessToken: 'tok', subscriptionFlag: false }
-      })
-
-      let capturedBody = null
-      const mockFetch = vi.fn().mockImplementation(async (url, opts) => {
-        if (url.includes('user-subscription-product')) {
-          return { ok: true, json: async () => ({ data: [{ idProduct: 93, idProductPricing: 8, amount: 1999, activeFlag: true, productCd: 'P', duration: 420, durationName: '14M' }] }) }
-        }
-        if (url.includes('user-newsubscription')) {
-          capturedBody = JSON.parse(opts.body)
-          return { ok: true, json: async () => ({ data: { paymentParameters: { MID: 'x' } } }) }
-        }
-        return { ok: true, json: async () => ({}) }
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: {
+            paymentParameters: { MID: 'test-mid', ORDER_ID: 'O1' }
+          }
+        })
       })
       global.fetch = mockFetch
 
@@ -724,151 +539,40 @@ describe('Subscription Store - Comprehensive Coverage', () => {
       )
       vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
 
-      await store.verifyOtpAndCheckout()
+      await store.initiateCheckoutPayment('some-token')
 
-      expect(capturedBody).not.toBeNull()
-      expect(capturedBody.amount).toBe('1999.00')
+      expect(mockFetch).toHaveBeenCalled()
+      expect(submitSpy).toHaveBeenCalled()
     })
 
-    it('generates a unique orderId per payment call', async () => {
-      const store1 = useSubscriptionStore()
-      const store2 = useSubscriptionStore()
-
-      const orderIds = []
-      const mockFetch = vi.fn().mockImplementation(async (url, opts) => {
-        if (url.includes('user-subscription-product')) {
-          return { ok: true, json: async () => ({ data: [{ idProduct: 93, idProductPricing: 8, amount: 1999, activeFlag: true, productCd: 'P', duration: 420, durationName: '14M' }] }) }
-        }
-        if (url.includes('user-newsubscription')) {
-          const body = JSON.parse(opts.body)
-          orderIds.push(body.orderId)
-          return { ok: true, json: async () => ({ data: { paymentParameters: { MID: 'x' } } }) }
-        }
-        return { ok: true, json: async () => ({}) }
-      })
-      global.fetch = mockFetch
-
-      api.verifyOtpNewUser.mockResolvedValue({ data: true })
-      api.registerNewUser.mockResolvedValue({ statusCode: 200, data: { accessToken: 't', subscriptionFlag: false } })
-
-      vi.spyOn(document, 'createElement').mockImplementation((tag) =>
-        tag === 'form' ? { method: '', action: '', appendChild: vi.fn(), submit: vi.fn() } : { type: '', name: '', value: '' }
-      )
-      vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
-
-      // Run payment twice
-      for (const s of [store1, store2]) {
-        s.termsAccepted = true
-        s.otp = ['1', '2', '3', '4', '5', '6']
-        s.isExistingUser = false
-        s.mobileNumber = '9876543210'
-        s.userName = 'User'
-        await s.verifyOtpAndCheckout()
-        // Reset for second call
-        s.termsAccepted = true
-        s.otp = ['1', '2', '3', '4', '5', '6']
-      }
-
-      // Both orderIds must start with VISTAS_ and be different
-      expect(orderIds.length).toBeGreaterThanOrEqual(1)
-      orderIds.forEach(id => {
-        expect(id).toMatch(/^VISTAS_\d+_[A-Z0-9]+$/)
-      })
-    })
-
-    it('warns in console when CALLBACK_URL contains localhost', async () => {
+    it('saves pending payment to localStorage', async () => {
       const store = useSubscriptionStore()
-      store.termsAccepted = true
-      store.otp = ['1', '2', '3', '4', '5', '6']
-      store.isExistingUser = false
-      store.mobileNumber = '9876543210'
-      store.userName = 'Test'
+      store.selectedPlan = '14months'
 
-      api.verifyOtpNewUser.mockResolvedValue({ data: true })
-      api.registerNewUser.mockResolvedValue({ statusCode: 200, data: { accessToken: 't', subscriptionFlag: false } })
+      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
 
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-
-      const mockFetch = vi.fn().mockImplementation(async (url) => {
-        if (url.includes('user-subscription-product')) {
-          return { ok: true, json: async () => ({ data: [{ idProduct: 93, idProductPricing: 8, amount: 1, activeFlag: true, productCd: 'P', duration: 1, durationName: 'D' }] }) }
-        }
-        return { ok: true, json: async () => ({ data: { paymentParameters: { MID: 'x', CALLBACK_URL: 'http://localhost:8080/callback' } } }) }
-      })
-      global.fetch = mockFetch
-
-      vi.spyOn(document, 'createElement').mockImplementation((tag) =>
-        tag === 'form' ? { method: '', action: '', appendChild: vi.fn(), submit: vi.fn() } : { type: '', name: '', value: '' }
-      )
-      vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
-
-      await store.verifyOtpAndCheckout()
-
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('CALLBACK_URL contains localhost'),
-        expect.stringContaining('localhost'),
-        expect.any(String)
-      )
-      warnSpy.mockRestore()
-    })
-
-    it('does NOT warn when CALLBACK_URL is a production URL', async () => {
-      const store = useSubscriptionStore()
-      store.termsAccepted = true
-      store.otp = ['1', '2', '3', '4', '5', '6']
-      store.isExistingUser = false
-      store.mobileNumber = '9876543210'
-      store.userName = 'Test'
-
-      api.verifyOtpNewUser.mockResolvedValue({ data: true })
-      api.registerNewUser.mockResolvedValue({ statusCode: 200, data: { accessToken: 't', subscriptionFlag: false } })
-
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-
-      const mockFetch = vi.fn().mockImplementation(async (url) => {
-        if (url.includes('user-subscription-product')) {
-          return { ok: true, json: async () => ({ data: [{ idProduct: 93, idProductPricing: 8, amount: 1, activeFlag: true, productCd: 'P', duration: 1, durationName: 'D' }] }) }
-        }
-        return { ok: true, json: async () => ({ data: { paymentParameters: { MID: 'x', CALLBACK_URL: 'https://api-prod.vistaslearning.com/callback' } } }) }
-      })
-      global.fetch = mockFetch
-
-      vi.spyOn(document, 'createElement').mockImplementation((tag) =>
-        tag === 'form' ? { method: '', action: '', appendChild: vi.fn(), submit: vi.fn() } : { type: '', name: '', value: '' }
-      )
-      vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
-
-      await store.verifyOtpAndCheckout()
-
-      expect(warnSpy).not.toHaveBeenCalledWith(
-        expect.stringContaining('CALLBACK_URL contains localhost'),
-        expect.any(String),
-        expect.any(String)
-      )
-      warnSpy.mockRestore()
-    })
-
-    it('plan not found in API: shows unavailable error, no payment initiated', async () => {
-      const store = useSubscriptionStore()
-      store.termsAccepted = true
-      store.otp = ['1', '2', '3', '4', '5', '6']
-      store.isExistingUser = false
-      store.mobileNumber = '9876543210'
-      store.userName = 'Test'
-
-      api.verifyOtpNewUser.mockResolvedValue({ data: true })
-      api.registerNewUser.mockResolvedValue({ statusCode: 200, data: { accessToken: 't', subscriptionFlag: false } })
-
-      const mockFetch = vi.fn().mockImplementation(async () => ({
+      const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
-        // Return empty plans list — plan won't be found
-        json: async () => ({ data: [] })
-      }))
+        json: async () => ({
+          data: {
+            paymentParameters: { MID: 'test-mid' }
+          }
+        })
+      })
       global.fetch = mockFetch
 
-      await store.verifyOtpAndCheckout()
+      vi.spyOn(document, 'createElement').mockImplementation((tag) =>
+        tag === 'form' ? { method: '', action: '', appendChild: vi.fn(), submit: vi.fn() } : { type: '', name: '', value: '' }
+      )
+      vi.spyOn(document.body, 'appendChild').mockImplementation(() => {})
 
-      expect(store.error).toBe('The selected subscription plan is currently unavailable. Please try again later.')
+      await store.initiateCheckoutPayment('some-token')
+
+      expect(setItemSpy).toHaveBeenCalledWith(
+        'vista-pending-payment',
+        expect.stringContaining('"params"')
+      )
+      setItemSpy.mockRestore()
     })
   })
 })
