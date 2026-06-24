@@ -3,7 +3,7 @@
   <!--   DESKTOP LAYOUT (md+): unchanged grid layout           -->
   <!-- ======================================================= -->
   <div class="hidden md:flex flex-1 flex-col relative overflow-y-auto md:overflow-hidden scrollbar-hide">
-    <div class="flex-grow flex flex-col items-center px-4 md:px-6 py-2 min-h-0 relative z-10">
+    <div class="flex-grow flex flex-col items-center px-4 md:px-6 pt-1 pb-2 min-h-0 relative z-10">
       <div class="home-layout-container w-full max-w-[1300px] h-full flex flex-col gap-3 md:gap-1.5 min-h-0">
         
         <div class="headline-container text-center shrink-0 w-full mb-1 md:mb-0.5">
@@ -34,7 +34,7 @@
               </h2>
               <div class="h-px bg-[var(--border-light)] flex-1"></div>
             </div>
-            <div id="pricing-plans" class="flex-grow min-h-0 h-full md:pt-6">
+            <div id="pricing-plans" class="flex-grow min-h-0 h-full">
               <PricingCards class="h-full" />
             </div>
           </div>

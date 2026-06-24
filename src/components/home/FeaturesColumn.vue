@@ -27,81 +27,82 @@ const features = [
     title: "ACADEMICS",
     category: "Board Support",
     desc: "Maths, Science, Social\nEnglish, Kannada, Hindi & more",
-    description: "Expert guidance for K-10 students in all core subjects.",
+    description: "Expert K-10 guidance in all core subjects.",
     icon: "school",
-    bg: "#3B82F6", // Blue
+    bg: "#3B82F6",
   },
   {
     title: "ANIMATED VIDEOS",
     category: "Visual Learning",
     desc: "Concepts in easy\n& engaging way",
-    description: "Engaging animated lessons that make concepts crystal clear.",
+    description: "Animated lessons that make concepts clear.",
     icon: "play_circle",
-    bg: "#A855F7", // Purple
+    bg: "#A855F7",
   },
   {
     title: "RECORDED CLASSES",
     category: "Flexibility",
     desc: "Learn anytime,\nanywhere",
-    description: "Access high-quality recorded sessions whenever you need.",
+    description: "High-quality sessions, anytime you need.",
     icon: "videocam",
-    bg: "#F97316", // Orange
+    bg: "#F97316",
   },
   {
     title: "STUDY MATERIALS",
     category: "Resources",
     desc: "Chapter-wise notes\n& PDFs",
-    description: "Comprehensive notes and practice PDFs for quick revision.",
+    description: "Notes & practice PDFs for quick revision.",
     icon: "description",
-    bg: "#10B981", // Green
+    bg: "#10B981",
   },
   {
     title: "TESTS & ASSESSMENTS",
     category: "Practice",
     desc: "Practice, Analyze\n& Improve",
-    description: "Smart tests with detailed analytics to track your progress.",
-    icon: "check_box", 
-    bg: "#EF4444", // Red
+    description: "Smart tests to track your progress.",
+    icon: "check_box",
+    bg: "#EF4444",
   },
   {
     title: "SPOKEN ENGLISH",
     category: "Language",
     desc: "Basic, Advanced &\nBusiness English",
-    description: "Build fluency and confidence in English communication.",
+    description: "Build fluency & confidence in English.",
     icon: "mic",
-    bg: "#8B5CF6", // Indigo/Purple
+    bg: "#8B5CF6",
   },
   {
     title: "CODING",
     category: "Future Skills",
     desc: "From basics to\nreal-world skills",
-    description: "Learn logical thinking and software development through projects.",
+    description: "Learn coding through hands-on projects.",
     icon: "code",
-    bg: "#0EA5E9", // Light Blue
+    bg: "#0EA5E9",
   },
   {
     title: "COMMUNICATION",
     category: "Soft Skills",
     desc: "Grammar, Vocabulary\n& Confidence",
-    description: "Master the art of expression and improve your body language.",
+    description: "Express better & improve body language.",
     icon: "chat",
-    bg: "#14B8A6", // Teal
+    bg: "#14B8A6",
   },
   {
     title: "CREATIVE LEARNING",
     category: "Arts & Hobbies",
     desc: "Music, Guitar,\nDrawing & more",
-    description: "Explore your creative side with Music, Drawing and more.",
+    description: "Explore Music, Drawing & more.",
     icon: "palette",
-    bg: "#EAB308", // Yellow
+    bg: "#EAB308",
   },
   {
     title: "& MANY MORE",
     category: "Future Skills",
     desc: "Future Skills for\na Bright Future",
-    description: "Future Skills for a Bright Future",
+    description: "Future Skills for a Bright Future.",
     icon: "more_horiz",
-    bg: "#3B2D54", // Deep Purple-Grey
+    bg: "#3B2D54",
+    textColor: "#ffffff",
   }
 ]
 </script>
@@ -193,7 +194,7 @@ const features = [
             }"
           >
             <p class="text-[9px] md:text-[11px] leading-snug font-bold px-2.5"
-               :style="{ color: f.bg }">{{ f.description }}</p>
+               :style="{ color: f.textColor && themeStore.theme === 'dark' ? f.textColor : f.bg }">{{ f.description }}</p>
           </div>
           
         </div>
