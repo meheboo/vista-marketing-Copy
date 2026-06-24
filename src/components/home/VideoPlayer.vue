@@ -57,7 +57,7 @@ const videos = [
   { 
     headline: "Media Recognition.", 
     subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
-    src: "/Vistas Learning App Coming Live on News 1st.mp4"
+    src: "/Vistas Learning App Coming Live on News 1st (1).mp4"
   },
   { 
     headline: "Exam Preparation.", 

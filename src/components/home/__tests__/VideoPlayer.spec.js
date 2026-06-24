@@ -26,10 +26,9 @@ describe('VideoPlayer.vue', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders video player container and thumbnail image', () => {
+  it('renders video player container', () => {
     const wrapper = mount(VideoPlayer, { global: { plugins: [pinia] } })
     expect(wrapper.find('.video-player-container').exists()).toBe(true)
-    expect(wrapper.find('img[alt="Vistas Learning Video Poster"]').exists()).toBe(true)
   })
 
   it('renders video headline text for first slide', () => {

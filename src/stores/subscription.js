@@ -380,6 +380,13 @@ export const useSubscriptionStore = defineStore('subscription', {
 
         const params = payData.data.paymentParameters
 
+        // Save for retry
+        localStorage.setItem('vista-pending-payment', JSON.stringify({
+          params,
+          plan: this.selectedPlan,
+          timestamp: Date.now()
+        }))
+
         const form = document.createElement('form')
         form.method = 'POST'
         form.action = import.meta.env.VITE_PAYTM_URL || 'https://securegw.paytm.in/order/process'

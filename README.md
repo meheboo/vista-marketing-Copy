@@ -131,6 +131,22 @@ npm run test:coverage
 
 ---
 
+## Known Limitations
+
+### Payment Flow on Localhost
+
+The full payment flow (Paytm checkout → callback → payment status page) cannot be tested on localhost. This is a browser security limitation, not a bug in the code.
+
+**Why it happens:**
+
+When a payment is initiated, the browser saves a cookie (`marketing_return_url`) so the backend knows where to redirect the user after payment. On localhost, this cookie is locked to `localhost:5173` and the browser will never send it to `api-prod.vistaslearning.com` (a different domain). Without the cookie, the backend falls back to redirecting the user to the production site (`vistaslearning.com/payment-status`). Since localStorage is also domain-locked, the production site cannot see the login token saved on localhost and redirects the user to the login page.
+
+This affects both successful and failed payments — both go through the same backend callback.
+
+On the hosted site everything works correctly because the frontend and backend share the `.vistaslearning.com` domain, so cookies and localStorage are consistent.
+
+---
+
 ## License
 
 Private — © Vistas Foundation
