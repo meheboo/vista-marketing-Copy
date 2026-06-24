@@ -34,3 +34,4 @@ coverage/
 # Large media files
 *.mp4
 
+vite.config.js.timestamp-*

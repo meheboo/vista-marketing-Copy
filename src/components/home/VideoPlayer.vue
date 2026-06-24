@@ -55,17 +55,17 @@ const videos = [
   { 
     headline: "Interactive Concepts.", 
     subheadline: "Learn with\nEngaging &\nAnimated Videos.",
-    src: "/vidssave.com Mastering Triangles & Their Properties 🔺 _ Sanjay _ Chapter - 6 _ 7th Grade Math _ Vistas Learning 1080P.mp4"
+    src: "/intro-1.webm"
   },
   { 
     headline: "Media Recognition.", 
     subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
-    src: "/Vistas Learning App Coming Live on News 1st (1).mp4"
+    src: "/intro-2.webm"
   },
   { 
     headline: "Exam Preparation.", 
     subheadline: "Ace Your Exams\nWith Targeted\nPreparations.",
-    src: "/ಈ ವರ್ಷದ ಪರೀಕ್ಷೆಗೆ.mp4"
+    src: "/intro-3.webm"
   }
 ]
 

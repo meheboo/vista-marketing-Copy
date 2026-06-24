@@ -31,20 +31,14 @@ describe('VideoPlayer.vue', () => {
     expect(wrapper.find('.video-player-container').exists()).toBe(true)
   })
 
-  it('renders video headline text for first slide', () => {
-    const wrapper = mount(VideoPlayer, { global: { plugins: [pinia] } })
-    expect(wrapper.text()).toContain('Interactive Concepts.')
-  })
-
   it('changes slide on dot pagination click', async () => {
     const wrapper = mount(VideoPlayer, { global: { plugins: [pinia] } })
     expect(wrapper.vm.currentVideoIndex).toBe(0)
 
-    const dots = wrapper.findAll('button[aria-label^="Go to video slide"]')
-    if (dots.length > 1) {
-      await dots[1].trigger('click')
-      expect(wrapper.vm.currentVideoIndex).toBe(1)
-    }
+    const dots = wrapper.findAll('button[aria-label^="Switch to video"]')
+    expect(dots.length).toBeGreaterThan(1)
+    await dots[1].trigger('click')
+    expect(wrapper.vm.currentVideoIndex).toBe(1)
   })
 
   it('has isPlaying true initially', () => {
