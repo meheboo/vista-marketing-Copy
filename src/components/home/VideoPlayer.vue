@@ -1,15 +1,22 @@
 <script setup>
+<<<<<<< HEAD
 import { ref, watch, onMounted, onUnmounted, nextTick, computed } from 'vue'
+=======
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
+>>>>>>> master
 import { useThemeStore } from '../../stores/theme'
 
 const themeStore = useThemeStore()
 
 const currentVideoIndex = ref(0)
 const videoElement = ref(null)
+<<<<<<< HEAD
 const playerContainer = ref(null)
 const isPseudoFullscreen = ref(false)
 const isNativeFullscreen = ref(false)
 const isFullscreen = computed(() => isNativeFullscreen.value || isPseudoFullscreen.value)
+=======
+>>>>>>> master
 const progress = ref(0)
 const isPlaying = ref(true)
 const isLoading = ref(false)
@@ -17,6 +24,7 @@ const deferredSrc = ref('')
 const isVideoPlaying = ref(false)
 const userInteracted = ref(false)
 const isMuted = ref(true)
+<<<<<<< HEAD
 const showOverlayControls = ref(true)
 const manuallyPaused = ref(false)
 let overlayTimer = null
@@ -43,6 +51,8 @@ watch(isPlaying, (playing) => {
 const handleFullscreenChange = () => {
   isNativeFullscreen.value = !!(document.fullscreenElement || document.webkitFullscreenElement)
 }
+=======
+>>>>>>> master
 
 const toggleMute = () => {
   if (videoElement.value) {
@@ -52,6 +62,7 @@ const toggleMute = () => {
 }
 
 const toggleFullscreen = () => {
+<<<<<<< HEAD
   const elem = playerContainer.value || videoElement.value;
   if (elem) {
     if (!document.fullscreenElement && !document.webkitFullscreenElement && !isPseudoFullscreen.value) {
@@ -73,6 +84,19 @@ const toggleFullscreen = () => {
         isPseudoFullscreen.value = false
         document.body.style.overflow = ''
       }
+=======
+  if (videoElement.value) {
+    if (!document.fullscreenElement) {
+      if (videoElement.value.requestFullscreen) {
+        videoElement.value.requestFullscreen()
+      } else if (videoElement.value.webkitRequestFullscreen) { /* Safari */
+        videoElement.value.webkitRequestFullscreen()
+      } else if (videoElement.value.msRequestFullscreen) { /* IE11 */
+        videoElement.value.msRequestFullscreen()
+      }
+    } else {
+      document.exitFullscreen()
+>>>>>>> master
     }
   }
 }
@@ -95,17 +119,29 @@ const videos = [
   { 
     headline: "Interactive Concepts.", 
     subheadline: "Learn with\nEngaging &\nAnimated Videos.",
+<<<<<<< HEAD
     src: "/Intro-1.webm"
+=======
+    src: "/intro-1.webm"
+>>>>>>> master
   },
   { 
     headline: "Media Recognition.", 
     subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
+<<<<<<< HEAD
     src: "/Intro-2.webm"
+=======
+    src: "/intro-2.webm"
+>>>>>>> master
   },
   { 
     headline: "Exam Preparation.", 
     subheadline: "Ace Your Exams\nWith Targeted\nPreparations.",
+<<<<<<< HEAD
     src: "/Intro-3.webm"
+=======
+    src: "/intro-3.webm"
+>>>>>>> master
   }
 ]
 
@@ -116,6 +152,7 @@ const updateProgress = () => {
   }
 }
 
+<<<<<<< HEAD
 // Intercept any browser-initiated play events and block them if manually paused
 const onVideoPlay = () => {
   if (manuallyPaused.value && videoElement.value) {
@@ -123,18 +160,26 @@ const onVideoPlay = () => {
   }
 }
 
+=======
+>>>>>>> master
 const togglePlay = async () => {
   if (videoElement.value) {
     if (videoElement.value.paused) {
       try {
+<<<<<<< HEAD
         manuallyPaused.value = false
+=======
+>>>>>>> master
         await videoElement.value.play()
         isPlaying.value = true
       } catch (e) {
         if (e.name !== 'AbortError') console.error('Play error:', e)
       }
     } else {
+<<<<<<< HEAD
       manuallyPaused.value = true
+=======
+>>>>>>> master
       videoElement.value.pause()
       isPlaying.value = false
     }
@@ -149,10 +194,15 @@ watch(currentVideoIndex, async () => {
     await nextTick()
     videoElement.value.load()
     try {
+<<<<<<< HEAD
       if (!manuallyPaused.value) {
         await videoElement.value.play()
         isPlaying.value = true
       }
+=======
+      await videoElement.value.play()
+      isPlaying.value = true
+>>>>>>> master
     } catch (e) {
       if (e.name !== 'AbortError') console.error('Play error:', e)
     }
@@ -164,14 +214,19 @@ watch(currentVideoIndex, async () => {
 })
 
 const handleVideoEnded = () => {
+<<<<<<< HEAD
   if (!manuallyPaused.value) {
     currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
   }
+=======
+  currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
+>>>>>>> master
 }
 
 const switchVideo = (index) => {
   if (index === currentVideoIndex.value) return
   currentVideoIndex.value = index
+<<<<<<< HEAD
 }
 
 const seekBackward = () => {
@@ -184,6 +239,11 @@ const seekForward = () => {
   if (videoElement.value) {
     videoElement.value.currentTime = Math.min(videoElement.value.duration, videoElement.value.currentTime + 10)
   }
+=======
+  // Reset auto-slide timer
+  if (autoSlideTimer) clearInterval(autoSlideTimer)
+  startAutoSlide()
+>>>>>>> master
 }
 
 const stats = [
@@ -194,6 +254,7 @@ const stats = [
   { line1: "Learn Anytime,", line2: "Anywhere", icon: "devices" }
 ]
 
+<<<<<<< HEAD
 // Removed autoSlideTimer as it causes unexpected play/pause behaviors
 
 onMounted(async () => {
@@ -221,6 +282,31 @@ onUnmounted(() => {
   if (overlayTimer) clearTimeout(overlayTimer)
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
   document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
+=======
+let autoSlideTimer = null
+
+const startAutoSlide = () => {
+  autoSlideTimer = setInterval(() => {
+    // Only slide if video is paused (user is not watching)
+    if (videoElement.value && videoElement.value.paused) {
+      currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
+    }
+  }, 6000)
+}
+
+onMounted(() => {
+  userInteracted.value = true
+  deferredSrc.value = videos[currentVideoIndex.value].src
+  startAutoSlide()
+  setTimeout(() => {
+    isLoading.value = false
+  }, 800)
+})
+
+onUnmounted(() => {
+  if (autoSlideTimer) clearInterval(autoSlideTimer)
+  removeListeners()
+>>>>>>> master
 })
 </script>
 
@@ -233,6 +319,7 @@ onUnmounted(() => {
   </div>
   <div v-else class="flex flex-col h-full">
     <!-- Video Player Section -->
+<<<<<<< HEAD
     <div 
       ref="playerContainer" 
       @mousemove="wakeControls"
@@ -246,21 +333,38 @@ onUnmounted(() => {
           : 'relative rounded-[14px] border border-[var(--border-light)] overflow-hidden'
       ]"
     >
+=======
+    <div class="video-player-container relative group flex-grow bg-black rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] min-h-0">
+>>>>>>> master
 
       <!-- Video Element -->
       <video 
         v-if="userInteracted"
         ref="videoElement"
+<<<<<<< HEAD
         :class="['opacity-100', isFullscreen ? 'max-w-full max-h-full' : 'w-full h-full object-cover object-top']"
         :style="isFullscreen ? { maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto' } : { aspectRatio: '16/9' }"
+=======
+        class="w-full h-full object-cover object-top opacity-100"
+        autoplay 
+>>>>>>> master
         :muted="isMuted"
         playsinline
         preload="metadata"
         :src="deferredSrc"
+<<<<<<< HEAD
         @playing="isVideoPlaying = true"
         @ended="handleVideoEnded"
         @timeupdate="updateProgress"
         @play="onVideoPlay"
+=======
+        width="1280"
+        height="720"
+        style="aspect-ratio: 16/9"
+        @playing="isVideoPlaying = true"
+        @ended="handleVideoEnded"
+        @timeupdate="updateProgress"
+>>>>>>> master
       >
         Your browser does not support the video tag.
       </video>
@@ -269,6 +373,7 @@ onUnmounted(() => {
       <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-main)]/80 via-[var(--bg-main)]/20 to-transparent pointer-events-none"></div>
       
 
+<<<<<<< HEAD
       <!-- Center Controls Overlay -->
       <div :class="['absolute inset-0 transition-opacity duration-300 z-30 pointer-events-none', showOverlayControls ? 'opacity-100' : 'opacity-0']">
         <!-- Center Click Area for Play/Pause -->
@@ -305,6 +410,18 @@ onUnmounted(() => {
             </div>
           </div>
         </template>
+=======
+      <!-- Play/Pause Button (Center) -->
+      <div 
+        @click="togglePlay"
+        class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
+      >
+        <div class="w-16 h-16 bg-[var(--accent-purple)]/90 text-white rounded-full flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-transform">
+          <span class="material-symbols-outlined text-white text-[32px]" style="font-variation-settings: 'FILL' 1">
+            {{ isPlaying ? 'pause' : 'play_arrow' }}
+          </span>
+        </div>
+>>>>>>> master
       </div>
 
       <!-- Video Progress Bar -->
