@@ -95,17 +95,17 @@ const videos = [
   { 
     headline: "Interactive Concepts.", 
     subheadline: "Learn with\nEngaging &\nAnimated Videos.",
-    src: "/Intro-1.webm"
+    src: "/intro-1.webm"
   },
   { 
     headline: "Media Recognition.", 
     subheadline: "As Seen On\nNews 1st Live\nBroadcast.",
-    src: "/Intro-2.webm"
+    src: "/intro-2.webm"
   },
   { 
     headline: "Exam Preparation.", 
     subheadline: "Ace Your Exams\nWith Targeted\nPreparations.",
-    src: "/Intro-3.webm"
+    src: "/intro-3.webm"
   }
 ]
 
@@ -196,20 +196,27 @@ const stats = [
 
 // Removed autoSlideTimer as it causes unexpected play/pause behaviors
 
+const handleCanPlay = async () => {
+  if (videoElement.value && !manuallyPaused.value) {
+    try {
+      await videoElement.value.play()
+      isPlaying.value = true
+    } catch (e) {
+      if (e.name !== 'AbortError') console.error('Autoplay error:', e)
+    }
+  }
+  // Remove self after first successful trigger
+  videoElement.value?.removeEventListener('canplay', handleCanPlay)
+}
+
 onMounted(async () => {
   userInteracted.value = true
   deferredSrc.value = videos[currentVideoIndex.value].src
-  setTimeout(async () => {
-    isLoading.value = false
-    if (videoElement.value && !manuallyPaused.value) {
-      try {
-        await videoElement.value.play()
-        isPlaying.value = true
-      } catch (e) {
-        if (e.name !== 'AbortError') console.error('Autoplay error:', e)
-      }
-    }
-  }, 800)
+  isLoading.value = false
+  await nextTick()
+  if (videoElement.value) {
+    videoElement.value.addEventListener('canplay', handleCanPlay, { once: true })
+  }
   wakeControls()
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
