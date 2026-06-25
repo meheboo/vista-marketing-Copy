@@ -12,10 +12,14 @@ const handleClose = () => {
 
 // Handle OTP auto-focus
 const handleOtpInput = (e, index) => {
-  const val = e.target.value
+  // Strip any non-numeric characters
+  const numeric = e.target.value.replace(/\D/g, '')
+  if (e.target.value !== numeric) {
+    e.target.value = numeric
+  }
+  const val = numeric
   if (val && index < 5) {
-    const nextInput = e.target.nextElementSibling
-    if (nextInput) nextInput.focus()
+    otpInputs.value[index + 1]?.focus()
   }
 }
 
@@ -249,10 +253,12 @@ const redirectToStudentPortal = () => {
               :key="i"
               ref="otpInputs"
               :value="store.otp[i-1]" 
-              type="text" 
+              type="tel"
+              inputmode="numeric"
+              pattern="[0-9]*"
               maxlength="1"
               class="w-12 h-14 bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-xl text-center text-xl font-black text-[var(--accent-purple)] focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] outline-none transition-all"
-              @input="store.setOtpDigit(i-1, $event.target.value); handleOtpInput($event, i-1)"
+              @input="store.setOtpDigit(i-1, $event.target.value.replace(/\D/g, '')); handleOtpInput($event, i-1)"
               @keydown="handleOtpKeyDown($event, i-1)"
               @paste="onPaste"
             />

@@ -1,11 +1,15 @@
 <script setup>
-import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, watch, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { useThemeStore } from '../../stores/theme'
 
 const themeStore = useThemeStore()
 
 const currentVideoIndex = ref(0)
 const videoElement = ref(null)
+const playerContainer = ref(null)
+const isPseudoFullscreen = ref(false)
+const isNativeFullscreen = ref(false)
+const isFullscreen = computed(() => isNativeFullscreen.value || isPseudoFullscreen.value)
 const progress = ref(0)
 const isPlaying = ref(true)
 const isLoading = ref(false)
@@ -13,6 +17,32 @@ const deferredSrc = ref('')
 const isVideoPlaying = ref(false)
 const userInteracted = ref(false)
 const isMuted = ref(true)
+const showOverlayControls = ref(true)
+const manuallyPaused = ref(false)
+let overlayTimer = null
+
+const wakeControls = () => {
+  showOverlayControls.value = true
+  if (overlayTimer) clearTimeout(overlayTimer)
+  overlayTimer = setTimeout(() => {
+    if (isPlaying.value) {
+      showOverlayControls.value = false
+    }
+  }, 5000)
+}
+
+watch(isPlaying, (playing) => {
+  if (!playing) {
+    showOverlayControls.value = true
+    if (overlayTimer) clearTimeout(overlayTimer)
+  } else {
+    wakeControls()
+  }
+})
+
+const handleFullscreenChange = () => {
+  isNativeFullscreen.value = !!(document.fullscreenElement || document.webkitFullscreenElement)
+}
 
 const toggleMute = () => {
   if (videoElement.value) {
@@ -22,17 +52,27 @@ const toggleMute = () => {
 }
 
 const toggleFullscreen = () => {
-  if (videoElement.value) {
-    if (!document.fullscreenElement) {
-      if (videoElement.value.requestFullscreen) {
-        videoElement.value.requestFullscreen()
-      } else if (videoElement.value.webkitRequestFullscreen) { /* Safari */
-        videoElement.value.webkitRequestFullscreen()
-      } else if (videoElement.value.msRequestFullscreen) { /* IE11 */
-        videoElement.value.msRequestFullscreen()
+  const elem = playerContainer.value || videoElement.value;
+  if (elem) {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && !isPseudoFullscreen.value) {
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen()
+      } else if (elem.webkitRequestFullscreen) { /* Safari */
+        elem.webkitRequestFullscreen()
+      } else {
+        /* Fallback pseudo-fullscreen for iOS iPhones */
+        isPseudoFullscreen.value = true
+        document.body.style.overflow = 'hidden'
       }
     } else {
-      document.exitFullscreen()
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen()
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen()
+      } else if (isPseudoFullscreen.value) {
+        isPseudoFullscreen.value = false
+        document.body.style.overflow = ''
+      }
     }
   }
 }
@@ -76,16 +116,25 @@ const updateProgress = () => {
   }
 }
 
+// Intercept any browser-initiated play events and block them if manually paused
+const onVideoPlay = () => {
+  if (manuallyPaused.value && videoElement.value) {
+    videoElement.value.pause()
+  }
+}
+
 const togglePlay = async () => {
   if (videoElement.value) {
     if (videoElement.value.paused) {
       try {
+        manuallyPaused.value = false
         await videoElement.value.play()
         isPlaying.value = true
       } catch (e) {
         if (e.name !== 'AbortError') console.error('Play error:', e)
       }
     } else {
+      manuallyPaused.value = true
       videoElement.value.pause()
       isPlaying.value = false
     }
@@ -100,8 +149,10 @@ watch(currentVideoIndex, async () => {
     await nextTick()
     videoElement.value.load()
     try {
-      await videoElement.value.play()
-      isPlaying.value = true
+      if (!manuallyPaused.value) {
+        await videoElement.value.play()
+        isPlaying.value = true
+      }
     } catch (e) {
       if (e.name !== 'AbortError') console.error('Play error:', e)
     }
@@ -113,15 +164,26 @@ watch(currentVideoIndex, async () => {
 })
 
 const handleVideoEnded = () => {
-  currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
+  if (!manuallyPaused.value) {
+    currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
+  }
 }
 
 const switchVideo = (index) => {
   if (index === currentVideoIndex.value) return
   currentVideoIndex.value = index
-  // Reset auto-slide timer
-  if (autoSlideTimer) clearInterval(autoSlideTimer)
-  startAutoSlide()
+}
+
+const seekBackward = () => {
+  if (videoElement.value) {
+    videoElement.value.currentTime = Math.max(0, videoElement.value.currentTime - 10)
+  }
+}
+
+const seekForward = () => {
+  if (videoElement.value) {
+    videoElement.value.currentTime = Math.min(videoElement.value.duration, videoElement.value.currentTime + 10)
+  }
 }
 
 const stats = [
@@ -132,29 +194,40 @@ const stats = [
   { line1: "Learn Anytime,", line2: "Anywhere", icon: "devices" }
 ]
 
-let autoSlideTimer = null
+// Removed autoSlideTimer as it causes unexpected play/pause behaviors
 
-const startAutoSlide = () => {
-  autoSlideTimer = setInterval(() => {
-    // Only slide if video is paused (user is not watching)
-    if (videoElement.value && videoElement.value.paused) {
-      currentVideoIndex.value = (currentVideoIndex.value + 1) % videos.length
+const handleCanPlay = async () => {
+  if (videoElement.value && !manuallyPaused.value) {
+    try {
+      await videoElement.value.play()
+      isPlaying.value = true
+    } catch (e) {
+      if (e.name !== 'AbortError') console.error('Autoplay error:', e)
     }
-  }, 6000)
+  }
+  // Remove self after first successful trigger
+  videoElement.value?.removeEventListener('canplay', handleCanPlay)
 }
 
-onMounted(() => {
+onMounted(async () => {
   userInteracted.value = true
   deferredSrc.value = videos[currentVideoIndex.value].src
-  startAutoSlide()
-  setTimeout(() => {
-    isLoading.value = false
-  }, 800)
+  isLoading.value = false
+  await nextTick()
+  if (videoElement.value) {
+    videoElement.value.addEventListener('canplay', handleCanPlay, { once: true })
+  }
+  wakeControls()
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
 })
 
 onUnmounted(() => {
-  if (autoSlideTimer) clearInterval(autoSlideTimer)
   removeListeners()
+  document.body.style.overflow = ''
+  if (overlayTimer) clearTimeout(overlayTimer)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
 })
 </script>
 
@@ -167,24 +240,34 @@ onUnmounted(() => {
   </div>
   <div v-else class="flex flex-col h-full">
     <!-- Video Player Section -->
-    <div class="video-player-container relative group flex-grow bg-black rounded-[14px] overflow-hidden shadow-2xl border border-[var(--border-light)] min-h-0">
+    <div 
+      ref="playerContainer" 
+      @mousemove="wakeControls"
+      @touchstart="wakeControls"
+      @click="wakeControls"
+      style="touch-action: manipulation"
+      :class="[
+        'video-player-container group flex-grow bg-black shadow-2xl min-h-0 transition-all duration-300',
+        isFullscreen
+          ? 'fixed inset-0 z-[10000] rounded-none w-full h-full overflow-hidden flex items-center justify-center'
+          : 'relative rounded-[14px] border border-[var(--border-light)] overflow-hidden'
+      ]"
+    >
 
       <!-- Video Element -->
       <video 
         v-if="userInteracted"
         ref="videoElement"
-        class="w-full h-full object-cover object-top opacity-100"
-        autoplay 
+        :class="['opacity-100', isFullscreen ? 'max-w-full max-h-full' : 'w-full h-full object-cover object-top']"
+        :style="isFullscreen ? { maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto' } : { aspectRatio: '16/9' }"
         :muted="isMuted"
         playsinline
         preload="metadata"
         :src="deferredSrc"
-        width="1280"
-        height="720"
-        style="aspect-ratio: 16/9"
         @playing="isVideoPlaying = true"
         @ended="handleVideoEnded"
         @timeupdate="updateProgress"
+        @play="onVideoPlay"
       >
         Your browser does not support the video tag.
       </video>
@@ -193,16 +276,42 @@ onUnmounted(() => {
       <div class="absolute inset-0 bg-gradient-to-r from-[var(--bg-main)]/80 via-[var(--bg-main)]/20 to-transparent pointer-events-none"></div>
       
 
-      <!-- Play/Pause Button (Center) -->
-      <div 
-        @click="togglePlay"
-        class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30"
-      >
-        <div class="w-16 h-16 bg-[var(--accent-purple)]/90 text-white rounded-full flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-transform">
-          <span class="material-symbols-outlined text-white text-[32px]" style="font-variation-settings: 'FILL' 1">
-            {{ isPlaying ? 'pause' : 'play_arrow' }}
-          </span>
+      <!-- Center Controls Overlay -->
+      <div :class="['absolute inset-0 transition-opacity duration-300 z-30 pointer-events-none', showOverlayControls ? 'opacity-100' : 'opacity-0']">
+        <!-- Center Click Area for Play/Pause -->
+        <div 
+          @click="togglePlay"
+          class="absolute inset-0 flex items-center justify-center pointer-events-auto"
+        >
+          <div class="w-16 h-16 bg-[var(--accent-purple)]/90 text-white rounded-full flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-white text-[32px]" style="font-variation-settings: 'FILL' 1">
+              {{ isPlaying ? 'pause' : 'play_arrow' }}
+            </span>
+          </div>
         </div>
+
+        <!-- Seek Buttons (Only when fullscreen) -->
+        <template v-if="isFullscreen">
+          <!-- Left Seek Button -->
+          <div class="absolute left-[20%] md:left-[30%] top-1/2 -translate-y-1/2 pointer-events-auto">
+            <div 
+              @click.stop="seekBackward"
+              class="w-10 h-10 md:w-14 md:h-14 bg-black/60 hover:bg-[var(--accent-purple)]/90 backdrop-blur-sm text-white rounded-full flex items-center justify-center shadow-2xl cursor-pointer transition-all duration-300 hover:scale-110"
+            >
+              <span class="material-symbols-outlined text-white text-[24px] md:text-[32px]">replay_10</span>
+            </div>
+          </div>
+
+          <!-- Right Seek Button -->
+          <div class="absolute right-[20%] md:right-[30%] top-1/2 -translate-y-1/2 pointer-events-auto">
+            <div 
+              @click.stop="seekForward"
+              class="w-10 h-10 md:w-14 md:h-14 bg-black/60 hover:bg-[var(--accent-purple)]/90 backdrop-blur-sm text-white rounded-full flex items-center justify-center shadow-2xl cursor-pointer transition-all duration-300 hover:scale-110"
+            >
+              <span class="material-symbols-outlined text-white text-[24px] md:text-[32px]">forward_10</span>
+            </div>
+          </div>
+        </template>
       </div>
 
       <!-- Video Progress Bar -->

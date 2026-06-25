@@ -2,9 +2,9 @@
   <!-- ======================================================= -->
   <!--   DESKTOP LAYOUT (md+): unchanged grid layout           -->
   <!-- ======================================================= -->
-  <div class="hidden md:flex flex-1 flex-col relative overflow-y-auto md:overflow-hidden scrollbar-hide">
+  <div class="hidden md:flex flex-1 flex-col relative overflow-y-auto scrollbar-hide">
     <div class="flex-grow flex flex-col items-center px-4 md:px-6 pt-1 pb-2 min-h-0 relative z-10">
-      <div class="home-layout-container w-full max-w-[1300px] h-full flex flex-col gap-3 md:gap-1.5 min-h-0">
+      <div class="home-layout-container w-full max-w-[1200px] xl:max-w-[1300px] h-full flex flex-col gap-3 md:gap-1.5 min-h-0">
         
         <div class="headline-container text-center shrink-0 w-full mb-1 md:mb-0.5">
           <h1 class="text-[20px] md:text-[26px] font-black leading-tight tracking-tight text-[var(--text-primary)]">
@@ -16,8 +16,8 @@
           </div>
         </div>
 
-        <div class="middle-row flex flex-col md:flex-row gap-5 h-auto md:h-[48%] min-h-0 shrink-0">
-          <div class="video-container-wrapper w-full md:w-[58%] h-[300px] md:h-full min-h-0 overflow-hidden">
+        <div class="middle-row flex flex-col md:flex-row gap-5 h-auto md:h-[46%] lg:h-[48%] min-h-0 shrink-0">
+          <div class="video-container-wrapper w-full md:w-[58%] h-[300px] md:h-full min-h-0">
             <VideoPlayer />
           </div>
           <div class="features-container-wrapper w-full md:w-[42%] h-auto md:h-full min-h-0 overflow-hidden">
@@ -25,8 +25,8 @@
           </div>
         </div>
 
-        <div class="bottom-row flex flex-col md:flex-row gap-5 h-auto md:h-[41%] min-h-0 shrink-0 mb-8 md:mb-0">
-          <div class="pricing-container-wrapper w-full md:w-[72%] h-auto md:h-full min-h-0 flex flex-col gap-3">
+        <div class="bottom-row flex flex-col md:flex-row gap-5 h-auto md:h-[40%] lg:h-[41%] min-h-0 shrink-0 mb-8 md:mb-0">
+          <div class="pricing-container-wrapper w-full md:w-[72%] h-auto md:h-full min-h-0 flex flex-col gap-3 overflow-hidden">
             <div class="flex items-center justify-center gap-4 shrink-0 mt-1 mb-1">
               <div class="h-px bg-[var(--border-light)] flex-grow"></div>
               <h2 class="text-[var(--text-primary)] text-[11px] font-black uppercase tracking-widest opacity-80">
@@ -34,7 +34,7 @@
               </h2>
               <div class="h-px bg-[var(--border-light)] flex-1"></div>
             </div>
-            <div id="pricing-plans" class="flex-grow min-h-0 h-full">
+            <div id="pricing-plans" class="flex-grow min-h-0 h-full overflow-hidden">
               <PricingCards class="h-full" />
             </div>
           </div>
@@ -114,7 +114,7 @@
         <div class="text-[var(--accent-purple)] text-[10px]">◆◆◆</div>
       </div>
 
-      <div class="grid grid-cols-3 gap-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1">
         <div 
           v-for="feature in features" 
           :key="feature.title" 
