@@ -61,7 +61,7 @@ onUnmounted(() => {
           v-if="authStore.isVerified"
           @click="authStore.logout(); subscriptionStore.logout()"
           class="flex items-center gap-2 pl-1 pr-2 py-1 bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-full cursor-pointer hover:border-[#8B5CF6]/50 transition-all shadow-sm group"
-          title="Click to logout (for testing)"
+          title="Click to logout"
         >
           <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${authStore.user?.fullName || 'User'}`" alt="Avatar" class="w-7 h-7 rounded-full bg-white/10" />
           <span class="text-[12px] font-bold text-[var(--text-primary)] max-w-[100px] truncate">{{ authStore.user?.fullName || 'User' }}</span>
