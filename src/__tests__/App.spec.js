@@ -4,6 +4,16 @@ import { createPinia, setActivePinia } from 'pinia'
 import App from '../App.vue'
 import { useThemeStore } from '../stores/theme'
 
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    useRoute: vi.fn(() => ({
+      path: '/'
+    }))
+  }
+})
+
 // Stub child components so we don't pull in router / heavy children
 const stubs = {
   AppNavbar: { template: '<header data-test="navbar" />' },
