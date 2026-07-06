@@ -256,14 +256,13 @@ onUnmounted(() => {
 
       <!-- Video Element -->
       <video 
-        v-if="userInteracted"
         ref="videoElement"
         :class="['opacity-100', isFullscreen ? 'max-w-full max-h-full' : 'w-full h-full object-cover object-top']"
         :style="isFullscreen ? { maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto' } : { aspectRatio: '16/9' }"
         :muted="isMuted"
         playsinline
-        preload="metadata"
-        :src="deferredSrc"
+        preload="auto"
+        :src="videos[currentVideoIndex].src"
         @playing="isVideoPlaying = true"
         @ended="handleVideoEnded"
         @timeupdate="updateProgress"

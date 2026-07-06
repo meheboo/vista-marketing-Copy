@@ -537,7 +537,7 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     // ─── STEP 2: Verify OTP and proceed to checkout ───────────────────
 
-    async verifyOtpAndCheckout() {
+    async verifyOtpAndCheckout(skipCheckout = false) {
       if (this.loading) return
 
       if (!this.termsAccepted) {
@@ -634,6 +634,12 @@ export const useSubscriptionStore = defineStore('subscription', {
         if (alreadySubscribed) {
           this.subscriptionStatus = 'active'
           this.openModal('already_subscribed')
+          this.loading = false
+          return
+        }
+
+        // ── Skip checkout if requested (e.g., initial page load verify) ──
+        if (skipCheckout) {
           this.loading = false
           return
         }

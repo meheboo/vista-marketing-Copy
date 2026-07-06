@@ -2,9 +2,11 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useThemeStore } from '../../stores/theme'
 import { useSubscriptionStore } from '../../stores/subscription'
+import { useAuthStore } from '../../stores/auth'
 
 const themeStore = useThemeStore()
 const subscriptionStore = useSubscriptionStore()
+const authStore = useAuthStore()
 
 const isDropdownOpen = ref(false)
 const isMobileMenuOpen = ref(false)
@@ -53,6 +55,20 @@ onUnmounted(() => {
             height="36"
             class="h-full w-auto object-contain transition-opacity duration-300" 
           />
+        </div>
+        <!-- Active Status Pill -->
+        <div 
+          v-if="authStore.isVerified"
+          @click="authStore.logout(); subscriptionStore.logout()"
+          class="flex items-center gap-2 pl-1 pr-2 py-1 bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-full cursor-pointer hover:border-[#8B5CF6]/50 transition-all shadow-sm group"
+          title="Click to logout (for testing)"
+        >
+          <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${authStore.user?.fullName || 'User'}`" alt="Avatar" class="w-7 h-7 rounded-full bg-white/10" />
+          <span class="text-[12px] font-bold text-[var(--text-primary)] max-w-[100px] truncate">{{ authStore.user?.fullName || 'User' }}</span>
+          <div class="flex items-center gap-1 px-1.5 py-0.5 bg-green-500/10 border border-green-500/20 rounded-full group-hover:bg-red-500/10 group-hover:border-red-500/20 transition-all">
+            <div class="w-1.5 h-1.5 bg-green-500 group-hover:bg-red-500 rounded-full animate-pulse"></div>
+            <span class="text-[8px] font-black uppercase tracking-wider text-green-500 group-hover:text-red-500">Active</span>
+          </div>
         </div>
         <div 
           v-if="subscriptionStore.user?.isSubscribed"
@@ -202,15 +218,29 @@ onUnmounted(() => {
 
   <!-- Mobile Header -->
   <header class="absolute top-0 left-0 w-full flex md:hidden items-center justify-between px-4 pt-4 pb-2 z-50 bg-transparent">
-    <!-- Logo -->
-    <div class="h-9 flex items-center relative z-10">
-      <img 
-        :src="themeStore.theme === 'dark' ? '/logo.webp' : '/light-logo.webp'" 
-        alt="Vistas Learning" 
-        width="108"
-        height="36"
-        class="h-full w-auto object-contain transition-opacity duration-300" 
-      />
+    <!-- Logo & Active Status -->
+    <div class="flex items-center gap-2 relative z-10">
+      <div class="h-9 flex items-center">
+        <img 
+          :src="themeStore.theme === 'dark' ? '/logo.webp' : '/light-logo.webp'" 
+          alt="Vistas Learning" 
+          width="108"
+          height="36"
+          class="h-full w-auto object-contain transition-opacity duration-300" 
+        />
+      </div>
+      <!-- Active Status Pill -->
+      <div 
+        v-if="authStore.isVerified"
+        class="flex items-center gap-2 pl-1 pr-2 py-1 bg-[var(--bg-secondary)] border border-[var(--border-light)] rounded-full shadow-sm"
+      >
+        <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${authStore.user?.fullName || 'User'}`" alt="Avatar" class="w-6 h-6 rounded-full bg-white/10" />
+        <span class="text-[11px] font-bold text-[var(--text-primary)] max-w-[80px] truncate">{{ authStore.user?.fullName || 'User' }}</span>
+        <div class="flex items-center gap-1 px-1.5 py-0.5 bg-green-500/10 border border-green-500/20 rounded-full">
+          <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+          <span class="text-[8px] font-black uppercase tracking-wider text-green-500">Active</span>
+        </div>
+      </div>
     </div>
 
     <!-- Hamburger Button -->

@@ -17,7 +17,7 @@ describe('Theme Store', () => {
   it('toggles theme correctly from dark to light and back', () => {
     const store = useThemeStore()
     expect(store.theme).toBe('dark')
-    
+
     store.toggleTheme()
     expect(store.theme).toBe('light')
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')
@@ -32,7 +32,7 @@ describe('Theme Store', () => {
   it('initializes from saved localStorage theme', () => {
     localStorage.setItem('theme', 'light')
     const store = useThemeStore()
-    
+
     store.initTheme()
     expect(store.theme).toBe('light')
     expect(document.documentElement.getAttribute('data-theme')).toBe('light')

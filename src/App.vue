@@ -1,14 +1,37 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 import { RouterView } from 'vue-router'
 import AppNavbar from './components/layout/AppNavbar.vue'
 import AppFooter from './components/layout/AppFooter.vue'
+import VerifyModal from './components/auth/VerifyModal.vue'
+import { useRoute } from 'vue-router'
 import { useThemeStore } from './stores/theme'
+import { useAuthStore } from './stores/auth'
+import { isLoggedIn } from './services/storage'
+import { useSubscriptionStore } from './stores/subscription'
 
 const themeStore = useThemeStore()
+const authStore = useAuthStore()
+const subscriptionStore = useSubscriptionStore()
+const route = useRoute()
+
+watch(() => route.path, (newPath) => {
+  if ((newPath === '/' || newPath === '/pricing') && !authStore.isVerified) {
+    setTimeout(() => {
+      authStore.openVerifyModal()
+    }, 1500)
+  }
+}, { immediate: true })
 
 onMounted(() => {
   themeStore.initTheme()
+  authStore.initAuth()
+  
+  // Auto-correct broken state from previous dummy testing
+  if (authStore.isVerified && !isLoggedIn()) {
+    authStore.logout()
+    subscriptionStore.logout()
+  }
 })
 </script>
 
@@ -19,6 +42,7 @@ onMounted(() => {
       <RouterView />
     </main>
     <AppFooter data-test="footer" />
+    <VerifyModal />
   </div>
 </template>
 
