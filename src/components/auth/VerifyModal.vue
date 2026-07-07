@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onUnmounted, computed } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { useSubscriptionStore } from '../../stores/subscription'
 
@@ -12,6 +12,31 @@ const mobileNumber = ref('')
 const otp = ref(['', '', '', '', '', ''])
 const errorMsg = ref('')
 const otpInputs = ref([])
+
+const resendTimer = ref(50)
+let timerInterval = null
+
+const startResendTimer = () => {
+  resendTimer.value = 50
+  if (timerInterval) clearInterval(timerInterval)
+  timerInterval = setInterval(() => {
+    if (resendTimer.value > 0) {
+      resendTimer.value--
+    } else {
+      clearInterval(timerInterval)
+    }
+  }, 1000)
+}
+
+const formattedTimer = computed(() => {
+  const m = Math.floor(resendTimer.value / 60)
+  const s = resendTimer.value % 60
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+})
+
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval)
+})
 
 const handleSendOTP = async () => {
   errorMsg.value = ''
@@ -32,6 +57,7 @@ const handleSendOTP = async () => {
     
     // Move to OTP step
     step.value = 2
+    startResendTimer()
     // Auto focus first OTP input after small delay
     setTimeout(() => {
       if (otpInputs.value[0]) otpInputs.value[0].focus()
@@ -118,7 +144,7 @@ const handleVerify = async () => {
             <div v-if="step === 1" class="flex flex-col gap-4">
               <div class="flex flex-col gap-1.5">
                 <label class="text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">Full Name</label>
-                <input 
+               <input 
                   v-model="fullName"
                   type="text" 
                   placeholder="Enter your full name"
@@ -167,9 +193,20 @@ const handleVerify = async () => {
               </div>
               <div class="flex justify-between items-center px-1">
                 <span class="text-xs font-medium text-[var(--text-secondary)]">
-                  Didn't receive code?
+                  Didn't receive code? 
+                  <button 
+                    class="font-bold ml-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                    :class="resendTimer > 0 ? 'text-[var(--text-secondary)]' : 'text-[#8B5CF6] hover:underline'"
+                    @click="handleSendOTP"
+                    :disabled="resendTimer > 0"
+                  >
+                    Resend OTP
+                  </button>
+                  <span v-if="resendTimer > 0" class="ml-1 text-[var(--text-secondary)] font-bold">
+                    {{ formattedTimer }}
+                  </span>
                 </span>
-                <button class="text-xs font-bold text-[#8B5CF6] hover:underline" @click="step = 1">
+                <button class="text-xs font-bold text-[var(--text-secondary)] hover:text-[#8B5CF6] hover:underline transition-colors" @click="step = 1">
                   Change Number
                 </button>
               </div>

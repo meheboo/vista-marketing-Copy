@@ -77,18 +77,19 @@ const toggleFullscreen = () => {
   }
 }
 
-const handleInteraction = () => {
-  if (!userInteracted.value) {
-    userInteracted.value = true
-    deferredSrc.value = videos[currentVideoIndex.value].src
-    removeListeners()
+const globalUnmute = (e) => {
+  window.removeEventListener('click', globalUnmute, true)
+  window.removeEventListener('touchstart', globalUnmute, true)
+  window.removeEventListener('touchend', globalUnmute, true)
+  
+  if (e && e.target && e.target.closest && e.target.closest('[aria-label="Toggle mute"]')) {
+    return
   }
-}
-
-const removeListeners = () => {
-  window.removeEventListener('scroll', handleInteraction)
-  window.removeEventListener('click', handleInteraction)
-  window.removeEventListener('touchstart', handleInteraction)
+  
+  if (videoElement.value && videoElement.value.offsetParent !== null && isMuted.value) {
+    videoElement.value.muted = false
+    isMuted.value = false
+  }
 }
 
 const videos = [
@@ -159,7 +160,6 @@ watch(currentVideoIndex, async () => {
   } else {
     userInteracted.value = true
     deferredSrc.value = videos[currentVideoIndex.value].src
-    removeListeners()
   }
 })
 
@@ -220,10 +220,16 @@ onMounted(async () => {
   wakeControls()
   document.addEventListener('fullscreenchange', handleFullscreenChange)
   document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
+  
+  window.addEventListener('click', globalUnmute, true)
+  window.addEventListener('touchstart', globalUnmute, { capture: true, passive: true })
+  window.addEventListener('touchend', globalUnmute, { capture: true, passive: true })
 })
 
 onUnmounted(() => {
-  removeListeners()
+  window.removeEventListener('click', globalUnmute, true)
+  window.removeEventListener('touchstart', globalUnmute, true)
+  window.removeEventListener('touchend', globalUnmute, true)
   document.body.style.overflow = ''
   if (overlayTimer) clearTimeout(overlayTimer)
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
@@ -261,7 +267,9 @@ onUnmounted(() => {
         :style="isFullscreen ? { maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto' } : { aspectRatio: '16/9' }"
         :muted="isMuted"
         playsinline
+        autoplay
         preload="auto"
+        :poster="'/hero-video-thumbnail.webp'"
         :src="videos[currentVideoIndex].src"
         @playing="isVideoPlaying = true"
         @ended="handleVideoEnded"
