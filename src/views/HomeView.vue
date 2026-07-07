@@ -25,8 +25,8 @@
           </div>
         </div>
 
-        <div class="bottom-row flex flex-col md:flex-row gap-5 h-auto md:h-[40%] lg:h-[41%] min-h-0 shrink-0 mb-8 md:mb-0">
-          <div class="pricing-container-wrapper w-full md:w-[72%] h-auto md:h-full min-h-0 flex flex-col gap-3 overflow-hidden">
+        <div class="bottom-row flex flex-col md:flex-row gap-5 md:gap-2.5 h-auto min-h-0 shrink-0 mb-8 md:mb-0">
+          <div class="pricing-container-wrapper w-full md:w-[74.5%] h-auto md:h-full min-h-0 flex flex-col gap-3 overflow-hidden">
             <div class="flex items-center justify-center gap-4 shrink-0 mt-1 mb-1">
               <div class="h-px bg-[var(--border-light)] flex-grow"></div>
               <h2 class="text-[var(--text-primary)] text-[11px] font-black uppercase tracking-widest opacity-80">
@@ -39,8 +39,14 @@
             </div>
           </div>
           
-          <div class="w-full md:w-[28%] h-auto md:h-full flex items-center justify-center min-h-0">
-            <div class="trust-container-wrapper w-full h-auto md:min-h-[250px] rounded-[14px] p-3 md:py-4 flex flex-col shadow-xl overflow-hidden relative transition-colors duration-300"
+          <div class="w-full md:w-[25.5%] h-auto md:h-full flex flex-col gap-3 pb-0 min-h-0">
+            <!-- Invisible dummy title to exactly match the pricing section's offset -->
+            <div class="hidden md:flex items-center justify-center gap-4 shrink-0 mt-1 mb-1 invisible">
+              <h2 class="text-[11px] font-black uppercase tracking-widest">Dummy</h2>
+            </div>
+            <div class="hidden md:block h-2 shrink-0"></div>
+
+            <div class="trust-container-wrapper w-full h-auto flex-grow rounded-[14px] p-3 md:py-4 flex flex-col shadow-xl overflow-hidden relative transition-colors duration-300"
                  :style="{ 
                    background: themeStore.theme === 'dark'
                      ? 'linear-gradient(160deg, #1a0a3d 0%, #2A1154 60%, #1a0a3d 100%)'
@@ -53,7 +59,7 @@
                 <h2 class="trust-heading text-[8px] font-black uppercase tracking-widest text-center shrink-0">WHY THOUSANDS TRUST US?</h2>
                 <div class="h-px flex-1" style="background: linear-gradient(90deg, rgba(251,191,36,0.5), transparent)"></div>
               </div>
-              <ul class="trust-list relative z-10 flex flex-row flex-wrap justify-center items-center content-center gap-x-2 gap-y-3 flex-grow min-h-0 py-2">
+              <ul class="trust-list relative z-10 flex flex-row flex-wrap justify-evenly items-center gap-x-2 gap-y-3 flex-grow min-h-0 py-2">
                 <li v-for="t in trustPoints" :key="t.text" class="trust-item flex flex-col items-center gap-1.5 flex-1 min-w-[50px] max-w-[64px] group">
                   <div class="hex-icon relative flex items-center justify-center">
                     <svg width="42" height="48" viewBox="0 0 52 60" fill="none" xmlns="http://www.w3.org/2000/svg">

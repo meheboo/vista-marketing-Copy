@@ -13,11 +13,11 @@ const otp = ref(['', '', '', '', '', ''])
 const errorMsg = ref('')
 const otpInputs = ref([])
 
-const resendTimer = ref(30)
+const resendTimer = ref(45)
 let timerInterval = null
 
 const startResendTimer = () => {
-  resendTimer.value = 30
+  resendTimer.value = 45
   if (timerInterval) clearInterval(timerInterval)
   timerInterval = setInterval(() => {
     if (resendTimer.value > 0) {
