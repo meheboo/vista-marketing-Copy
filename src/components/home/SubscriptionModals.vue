@@ -1,7 +1,9 @@
 <script setup>
 import { ref, watch, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useSubscriptionStore } from '../../stores/subscription'
 
+const router = useRouter()
 const store = useSubscriptionStore()
 const otpInputs = ref([])
 const showTermsText = ref(false)
@@ -59,6 +61,14 @@ const handleResendOtp = async () => {
   await store.sendOtp()
   if (!store.error) {
     startTimer()
+  }
+}
+
+const handleVerify = async () => {
+  const wasHeroFlow = store.isHeroFlow
+  await store.verifyOtpAndCheckout()
+  if (wasHeroFlow && !store.error) {
+    router.push('/explore')
   }
 }
 
@@ -282,12 +292,12 @@ const redirectToStudentPortal = () => {
           </div>
 
           <button 
-            @click="store.verifyOtpAndCheckout()"
+            @click="handleVerify"
             :disabled="store.loading || !store.termsAccepted"
             class="w-full py-4 bg-[var(--accent-purple)] text-white font-black uppercase tracking-widest rounded-xl hover:brightness-110 shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <span v-if="store.loading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ store.loading ? 'VERIFYING...' : 'VERIFY & PAY' }}
+            {{ store.loading ? 'VERIFYING...' : (store.isHeroFlow ? 'VERIFY' : 'VERIFY & PAY') }}
           </button>
 
           <div class="text-center">

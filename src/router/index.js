@@ -27,6 +27,11 @@ const router = createRouter({
       component: HomeView
     },
     {
+      path: '/explore',
+      name: 'explore',
+      component: defineAsyncComponent(() => import('../views/ExploreView.vue'))
+    },
+    {
       path: '/payment-success',
       name: 'payment-success',
       component: defineAsyncComponent(() => import('../views/PaymentSuccessView.vue')),
