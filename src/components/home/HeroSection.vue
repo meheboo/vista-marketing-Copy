@@ -1,102 +1,127 @@
 <template>
-  <div class="relative w-full max-w-[1300px] mx-auto pt-8 md:pt-10 pb-10 md:pb-8 px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8 z-10">
+  <div class="relative w-full flex-1 min-h-0 pt-8 pb-8 px-4 md:px-[48px] flex flex-col md:flex-row items-start justify-between gap-3 md:gap-6 z-10">
 
     <!-- LEFT: Main Text & Features -->
-    <div class="w-full md:w-[45%] flex flex-col gap-4 relative z-10 mt-6 md:mt-4">
-      <div class="flex flex-col gap-2 items-start">
-        <h1 class="text-[#002e5c] text-4xl md:text-[44px] font-bold leading-none md:leading-[0.95] tracking-tight">
-          Give Your Child<br/>
-          <span class="text-[#0096c7] text-5xl md:text-[64px] font-black tracking-normal">The Best</span><br/>
+    <div class="w-full md:w-[42%] flex flex-col gap-5 relative z-10 mt-0">
+      <div class="flex flex-col gap-5 items-start">
+        <h1 class="text-[#002e5c] text-3xl md:text-[35px] font-bold leading-tight md:leading-[1] tracking-tight">
+         Give Your Child<br/>
+          <span class="text-[#0096c7] text-4xl md:text-[70px] font-black tracking-normal inline-block my-3">The Best</span><br/>
           Learning Experience
         </h1>
-        <div class="w-40 h-[3px] bg-[#f08a00] rounded-full mt-1 mb-1"></div>
         <div class="mt-2 inline-flex">
-          <span class="bg-[#004a8b] text-white text-[13px] font-bold px-7 py-2.5 rounded-full shadow-md tracking-wide">
+          <span class="bg-[#004a8b] text-white text-[13px] font-bold px-12 py-1.5 rounded-full shadow-md tracking-wide">
             Karnataka State Board
           </span>
         </div>
       </div>
       
       <!-- Feature Grid Card -->
-      <div class="flex flex-col md:flex-row mt-4 md:mt-6 bg-white rounded-[24px] shadow-xl border border-gray-100 p-2 md:p-3 overflow-visible w-full relative z-30 divide-y md:divide-y-0 md:divide-x divide-[#8B4513]/30">
+      <div class="flex flex-col md:flex-row mt-2 bg-white rounded-[20px] shadow-xl border border-gray-100 p-2 overflow-visible w-full md:w-[115%] relative z-10 divide-y md:divide-y-0 md:divide-x divide-[#8B4513]/30">
         <!-- Feature 1 -->
-        <div class="flex flex-row md:flex-col items-center md:items-center text-left md:text-center w-full md:flex-1 shrink-0 py-2 md:py-1 px-2 md:px-2 gap-3 md:gap-1.5">
-          <div class="w-[36px] h-[36px] md:w-[42px] md:h-[42px] rounded-[10px] md:rounded-[12px] bg-[#4a148c] flex flex-col items-center justify-center text-white shadow-md shrink-0">
-            <span class="material-symbols-outlined text-[14px] md:text-[20px] font-black leading-none">sensors</span>
-            <span class="text-[6px] md:text-[8px] font-bold tracking-wider leading-none mt-0.5">LIVE</span>
+        <div class="flex flex-col items-center text-center flex-1 shrink-0 py-1 px-1 gap-1.5">
+          <div class="w-[36px] h-[36px] rounded-[10px] bg-[#4a148c] flex flex-col items-center justify-center text-white shadow-md shrink-0">
+            <span class="material-symbols-outlined text-[16px] font-black leading-none">sensors</span>
+            <span class="text-[6px] font-bold tracking-wider leading-none mt-0.5">LIVE</span>
           </div>
-          <div class="flex flex-col items-start md:items-center justify-center shrink-0 w-[calc(100%-52px)] md:w-full">
-            <p class="font-bold text-[13px] md:text-[11px] leading-tight text-[#4a148c] uppercase tracking-tight">Live Classes</p>
-            <p class="text-[10px] md:text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[200px] md:max-w-none">Learn from expert teachers in real-time</p>
+          <div class="flex flex-col items-center justify-center">
+            <p class="font-bold text-[10px] leading-tight text-[#4a148c] uppercase tracking-tight">Live Classes</p>
+            <p class="text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[90px]">Learn from expert teachers in real-time</p>
           </div>
         </div>
         <!-- Feature 2 -->
-        <div class="flex flex-row md:flex-col items-center md:items-center text-left md:text-center w-full md:flex-1 shrink-0 py-2 md:py-1 px-2 md:px-2 gap-3 md:gap-1.5">
-          <div class="w-[36px] h-[36px] md:w-[42px] md:h-[42px] rounded-[10px] md:rounded-[12px] bg-[#f08a00] flex items-center justify-center text-white shadow-md shrink-0">
-            <span class="material-symbols-outlined text-[18px] md:text-[24px] font-black">slideshow</span>
+        <div class="flex flex-col items-center text-center flex-1 shrink-0 py-1 px-1 gap-1.5">
+          <div class="w-[36px] h-[36px] rounded-[10px] bg-[#f08a00] flex items-center justify-center text-white shadow-md shrink-0">
+            <span class="material-symbols-outlined text-[20px] font-black">slideshow</span>
           </div>
-          <div class="flex flex-col items-start md:items-center justify-center shrink-0 w-[calc(100%-52px)] md:w-full">
-            <p class="font-bold text-[13px] md:text-[11px] leading-tight text-[#f08a00] uppercase tracking-tight">Animated Lessons</p>
-            <p class="text-[10px] md:text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[200px] md:max-w-none">Concepts explained with fun & easy animations</p>
+          <div class="flex flex-col items-center justify-center">
+            <p class="font-bold text-[10px] leading-tight text-[#f08a00] uppercase tracking-tight">Animated Lessons</p>
+            <p class="text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[90px]">Concepts explained with fun animations</p>
           </div>
         </div>
         <!-- Feature 3 -->
-        <div class="flex flex-row md:flex-col items-center md:items-center text-left md:text-center w-full md:flex-1 shrink-0 py-2 md:py-1 px-2 md:px-2 gap-3 md:gap-1.5">
-          <div class="w-[36px] h-[36px] md:w-[42px] md:h-[42px] rounded-[10px] md:rounded-[12px] bg-[#1565c0] flex items-center justify-center text-white shadow-md shrink-0">
-            <span class="material-symbols-outlined text-[18px] md:text-[24px] font-black">library_books</span>
+        <div class="flex flex-col items-center text-center flex-1 shrink-0 py-1 px-1 gap-1.5">
+          <div class="w-[36px] h-[36px] rounded-[10px] bg-[#1565c0] flex items-center justify-center text-white shadow-md shrink-0">
+            <span class="material-symbols-outlined text-[20px] font-black">library_books</span>
           </div>
-          <div class="flex flex-col items-start md:items-center justify-center shrink-0 w-[calc(100%-52px)] md:w-full">
-            <p class="font-bold text-[13px] md:text-[11px] leading-tight text-[#1565c0] uppercase tracking-tight">All Six Subjects</p>
-            <p class="text-[10px] md:text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[200px] md:max-w-none">Maths, Science, Social Science, English, Kannada & Hindi</p>
+          <div class="flex flex-col items-center justify-center">
+            <p class="font-bold text-[10px] leading-tight text-[#1565c0] uppercase tracking-tight">All Six Subjects</p>
+            <p class="text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[90px]">Maths, Science, Social, languages etc.</p>
           </div>
         </div>
         <!-- Feature 4 -->
-        <div class="flex flex-row md:flex-col items-center md:items-center text-left md:text-center w-full md:flex-1 shrink-0 py-2 md:py-1 px-2 md:px-2 gap-3 md:gap-1.5">
-          <div class="w-[36px] h-[36px] md:w-[42px] md:h-[42px] rounded-[10px] md:rounded-[12px] bg-[#2e7d32] flex items-center justify-center text-white shadow-md shrink-0">
-            <span class="material-symbols-outlined text-[18px] md:text-[24px] font-black">fact_check</span>
+        <div class="flex flex-col items-center text-center flex-1 shrink-0 py-1 px-1 gap-1.5">
+          <div class="w-[36px] h-[36px] rounded-[10px] bg-[#2e7d32] flex items-center justify-center text-white shadow-md shrink-0">
+            <span class="material-symbols-outlined text-[20px] font-black">fact_check</span>
           </div>
-          <div class="flex flex-col items-start md:items-center justify-center shrink-0 w-[calc(100%-52px)] md:w-full">
-            <p class="font-bold text-[13px] md:text-[11px] leading-tight text-[#2e7d32] uppercase tracking-tight">Tests</p>
-            <p class="text-[10px] md:text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[200px] md:max-w-none">Chapter-wise & full syllabus tests to track progress</p>
+          <div class="flex flex-col items-center justify-center">
+            <p class="font-bold text-[10px] leading-tight text-[#2e7d32] uppercase tracking-tight">Tests</p>
+            <p class="text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[90px]">Chapter-wise & full syllabus tests</p>
           </div>
         </div>
         <!-- Feature 5 -->
-        <div class="flex flex-row md:flex-col items-center md:items-center text-left md:text-center w-full md:flex-1 shrink-0 py-2 md:py-1 px-2 md:px-2 gap-3 md:gap-1.5">
-          <div class="w-[36px] h-[36px] md:w-[42px] md:h-[42px] rounded-[10px] md:rounded-[12px] bg-[#c2185b] flex items-center justify-center text-white shadow-md shrink-0">
-            <span class="material-symbols-outlined text-[18px] md:text-[24px] font-black">description</span>
+        <div class="flex flex-col items-center text-center flex-1 shrink-0 py-1 px-1 gap-1.5">
+          <div class="w-[36px] h-[36px] rounded-[10px] bg-[#c2185b] flex items-center justify-center text-white shadow-md shrink-0">
+            <span class="material-symbols-outlined text-[20px] font-black">description</span>
           </div>
-          <div class="flex flex-col items-start md:items-center justify-center shrink-0 w-[calc(100%-52px)] md:w-full">
-            <p class="font-bold text-[13px] md:text-[11px] leading-tight text-[#c2185b] uppercase tracking-tight">Study Notes</p>
-            <p class="text-[10px] md:text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[200px] md:max-w-none">Easy to understand notes for quick revision</p>
+          <div class="flex flex-col items-center justify-center">
+            <p class="font-bold text-[10px] leading-tight text-[#c2185b] uppercase tracking-tight">Study Notes</p>
+            <p class="text-[8px] leading-[1.1] text-[#002e5c]/70 mt-0.5 max-w-[90px]">Easy to understand revision notes</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- CENTER: Image -->
-    <div class="relative w-full flex justify-center items-end h-[280px] z-20 md:w-[35%] md:h-[400px]">
-      <img :src="'/hero-image.png'" alt="Mother and Child" class="max-h-full object-contain object-center z-20" />
+    <!-- CENTER: Image with background icons -->
+    <div class="relative w-full flex justify-center items-end h-[200px] z-20 md:w-[40%] md:h-full md:-translate-x-6 md:-mb-8">
+      
+      <!-- Subtle Outline Icons Background -->
+      <div class="absolute inset-0 z-0 hidden md:block pointer-events-none">
+        <!-- Top Center (Around Mother's Head) -->
+        <span class="material-symbols-outlined absolute top-[-15%] left-[38%] text-[#ffb74d] opacity-50 text-[30px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">star</span>
+        <span class="material-symbols-outlined absolute top-[-25%] left-1/2 -translate-x-1/2 text-[#a390e4] opacity-50 text-[40px] -rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">emoji_objects</span>
+        <span class="material-symbols-outlined absolute top-[-15%] right-[38%] text-[#ffb74d] opacity-60 text-[25px] rotate-45" style="font-variation-settings: 'FILL' 0, 'wght' 300;">star</span>
+        <!-- Added near right head -->
+        <span class="material-symbols-outlined absolute top-[0%] right-[25%] text-[#a390e4] opacity-60 text-[35px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">auto_awesome</span>
+
+        <!-- Left Side Halo -->
+        <span class="material-symbols-outlined absolute bottom-[10%] left-[12%] text-[#ffb74d] opacity-60 text-[35px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">star</span>
+        <span class="material-symbols-outlined absolute bottom-[35%] left-[15%] text-[#a390e4] opacity-50 text-[40px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">science</span>
+        <span class="material-symbols-outlined absolute top-[40%] left-[12%] text-[#a390e4] opacity-50 text-[55px]" style="font-variation-settings: 'FILL' 0, 'wght' 300;">lightbulb</span>
+        <span class="material-symbols-outlined absolute top-[15%] left-[15%] text-[#ffb74d] opacity-50 text-[30px] rotate-45" style="font-variation-settings: 'FILL' 0, 'wght' 300;">school</span>
+        <span class="material-symbols-outlined absolute top-[5%] left-[22%] text-[#a390e4] opacity-50 text-[35px] -rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">star</span>
+
+        <!-- Right Side Halo -->
+        <span class="material-symbols-outlined absolute bottom-[15%] right-[-12%] text-[#ffb74d] opacity-60 text-[35px] -rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">star</span>
+        <span class="material-symbols-outlined absolute bottom-[40%] right-[-8%] text-[#a390e4] opacity-50 text-[30px] rotate-45" style="font-variation-settings: 'FILL' 0, 'wght' 300;">music_note</span>
+        <span class="material-symbols-outlined absolute top-[40%] right-[-5%] text-[#a390e4] opacity-50 text-[55px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">menu_book</span>
+        <span class="material-symbols-outlined absolute top-[15%] right-[-12%] text-[#a390e4] opacity-50 text-[45px] -rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">edit</span>
+        <span class="material-symbols-outlined absolute top-[5%] right-[-2%] text-[#ffb74d] opacity-50 text-[25px] rotate-12" style="font-variation-settings: 'FILL' 0, 'wght' 300;">moving</span>
+      </div>
+
+      <img :src="'/transparentpic.png.png'" alt="Mother and Child" class="w-auto h-[125%] md:h-[145%] md:w-[185%] max-w-none object-contain object-bottom z-20 md:translate-x-12 md:translate-y-8 origin-bottom" />
     </div>
 
     <!-- RIGHT: Stats & Form (Unified Box) -->
-    <div class="w-full md:w-[32%] bg-white rounded-[24px] shadow-2xl p-6 flex flex-col gap-8 relative z-20 border border-gray-100">
+     
+    <div class="w-full md:w-[28%] bg-white rounded-[40px] shadow-2xl p-4 flex flex-col gap-3 relative z-20 border border-gray-100 md:scale-[0.92] origin-top md:-translate-y-16">
       <!-- Stats -->
       <div class="flex gap-3">
-        <div class="flex-1 bg-gray-50 rounded-xl p-3 flex gap-2 items-center">
-          <div class="w-[36px] h-[36px] rounded-full bg-[#004a8b] text-white flex items-center justify-center shrink-0">
+        <div class="flex-1 bg-white border border-gray-100 rounded-[20px] p-2 flex gap-2 items-center shadow-sm">
+          <div class="w-[36px] h-[36px] rounded-full bg-[#004a8b] text-white flex items-center justify-center shrink-0 shadow-md">
             <span class="material-symbols-outlined text-[20px]">school</span>
           </div>
           <div class="flex flex-col">
-            <h4 class="text-[#002e5c] text-[13px] font-black leading-tight">19+<br/>Courses</h4>
+            <h4 class="text-[#002e5c] text-[12px] font-black leading-tight">19+<br/>Courses</h4>
             <p class="text-[7px] text-gray-500 leading-tight mt-0.5">Designed to build<br/>concepts & skills</p>
           </div>
         </div>
-        <div class="flex-1 bg-gray-50 rounded-xl p-3 flex gap-2 items-center">
-          <div class="w-[36px] h-[36px] rounded-full bg-[#e11d48] text-white flex items-center justify-center shrink-0">
+        <div class="flex-1 bg-white border border-gray-100 rounded-[16px] p-2 flex gap-2 items-center shadow-sm">
+          <div class="w-[36px] h-[36px] rounded-full bg-[#e11d48] text-white flex items-center justify-center shrink-0 shadow-md">
             <span class="material-symbols-outlined text-[20px]">video_library</span>
           </div>
           <div class="flex flex-col">
-            <h4 class="text-[#002e5c] text-[13px] font-black leading-tight">15,000+<br/>Video Library</h4>
+            <h4 class="text-[#002e5c] text-[12px] font-black leading-tight">15,000+<br/>Video Library</h4>
             <p class="text-[7px] text-gray-500 leading-tight mt-0.5">Huge collection of videos<br/>for better learning</p>
           </div>
         </div>
@@ -104,7 +129,7 @@
 
       <!-- Signup Form -->
       <div class="flex flex-col items-center relative">
-        <h3 class="text-[#004a8b] text-[15px] font-black text-center mb-6 z-10">
+        <h3 class="text-[#004a8b] text-[13px] font-black text-center mb-3 z-10">
           Three Simple Steps to <span class="text-[#f08a00]">Get Started</span>
         </h3>
         
@@ -149,7 +174,7 @@
         </div>
 
         <!-- Input & Button -->
-        <div class="w-full flex flex-col gap-3 z-10">
+        <div class="w-full flex flex-col gap-2 z-10 mt-2">
           <div class="flex rounded-lg border border-gray-300 overflow-hidden shadow-sm h-11">
             <div class="bg-gray-50 px-3 flex items-center justify-center border-r border-gray-300 text-sm font-semibold text-gray-700">
               +91
@@ -165,6 +190,7 @@
           </div>
           
           <button 
+            id="continue-btn"
             @click="handleContinue"
             :disabled="store.loading"
             class="w-full bg-[#004a8b] hover:bg-[#003666] text-white font-bold tracking-wider rounded-lg h-11 transition-colors duration-200 flex items-center justify-center gap-2 text-[14px] disabled:opacity-70"
