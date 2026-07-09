@@ -1,6 +1,6 @@
 <template>
-  <div class="w-full px-4 md:px-[48px] py-2 relative z-10 shrink-0 pb-3">
-    <div class="w-full bg-white/80 backdrop-blur-md rounded-[20px] shadow-sm border border-gray-200 p-2 md:p-3 flex flex-nowrap overflow-x-auto scrollbar-hide justify-between items-center gap-4">
+  <div class="w-full bg-white border-t border-gray-200 relative z-20 shrink-0">
+    <div class="w-full max-w-[1400px] mx-auto px-4 md:px-[48px] py-3 md:py-4 flex flex-nowrap overflow-x-auto scrollbar-hide justify-between items-center gap-4">
     
     <!-- Item 1 -->
     <div class="flex items-center gap-3 shrink-0">

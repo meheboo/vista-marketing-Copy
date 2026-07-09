@@ -24,7 +24,7 @@
           <!-- Student 1 -->
           <div class="flex-1 min-w-[250px] bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
             <div class="w-16 h-16 rounded-lg bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/100x100?text=Girl" alt="Ananya" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1606761568499-6d2451b23c66?q=80&w=100&auto=format&fit=crop" alt="Ananya" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <span class="text-[#311b92] font-bold text-[13px]">State 2nd Rank</span>
@@ -36,7 +36,7 @@
           <!-- Student 2 -->
           <div class="flex-1 min-w-[250px] bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
             <div class="w-16 h-16 rounded-lg bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/100x100?text=Boy" alt="Student" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=100&auto=format&fit=crop" alt="Student" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <span class="text-[#311b92] font-bold text-[13px]">District Topper</span>
@@ -48,7 +48,7 @@
           <!-- Student 3 -->
           <div class="flex-1 min-w-[250px] bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
             <div class="w-16 h-16 rounded-lg bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/100x100?text=Girl" alt="Student" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1577880216142-8549e9488dad?q=80&w=100&auto=format&fit=crop" alt="Student" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <span class="text-[#311b92] font-bold text-[13px]">98.6% Overall</span>
@@ -88,7 +88,7 @@
           <!-- Parent 1 -->
           <div class="flex-1 min-w-[280px] bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-start gap-4">
             <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/50x50?text=Mom" alt="Parent" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=100&auto=format&fit=crop" alt="Parent" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <div class="flex text-[#ffb300] text-[10px] mb-1">
@@ -106,7 +106,7 @@
           <!-- Parent 2 -->
           <div class="flex-1 min-w-[280px] bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-start gap-4">
             <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/50x50?text=Mom" alt="Parent" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=100&auto=format&fit=crop" alt="Parent" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <div class="flex text-[#ffb300] text-[10px] mb-1">
@@ -124,7 +124,7 @@
           <!-- Parent 3 -->
           <div class="flex-1 min-w-[280px] bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-start gap-4">
             <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden shrink-0">
-              <img src="https://via.placeholder.com/50x50?text=Dad" alt="Parent" class="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=100&auto=format&fit=crop" alt="Parent" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col">
               <div class="flex text-[#ffb300] text-[10px] mb-1">

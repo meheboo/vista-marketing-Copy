@@ -3,8 +3,11 @@ import { ref, onUnmounted, computed } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { useSubscriptionStore } from '../../stores/subscription'
 
+import { useRouter } from 'vue-router'
+
 const authStore = useAuthStore()
 const subscriptionStore = useSubscriptionStore()
+const router = useRouter()
 
 const step = ref(1) // 1: Info, 2: OTP
 const fullName = ref('')
@@ -15,6 +18,22 @@ const otpInputs = ref([])
 
 const resendTimer = ref(45)
 let timerInterval = null
+
+// Watch for modal open to pre-fill mobile number
+import { watch } from 'vue'
+watch(() => authStore.isVerifyModalOpen, (isOpen) => {
+  if (isOpen) {
+    step.value = 1
+    fullName.value = ''
+    otp.value = ['', '', '', '', '', '']
+    errorMsg.value = ''
+    if (authStore.prefilledMobile) {
+      mobileNumber.value = authStore.prefilledMobile
+    } else {
+      mobileNumber.value = ''
+    }
+  }
+})
 
 const startResendTimer = () => {
   resendTimer.value = 45
@@ -108,6 +127,9 @@ const handleVerify = async () => {
       fullName: fullName.value,
       mobileNumber: mobileNumber.value
     })
+    
+    // Auto-redirect to explore page after successful verification removed to keep user on home page.
+    
   } catch (err) {
     errorMsg.value = 'Verification failed. Please try again.'
   }

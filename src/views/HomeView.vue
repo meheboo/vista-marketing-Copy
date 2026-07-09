@@ -1,8 +1,5 @@
 <template>
-  <div class="h-screen flex flex-col overflow-hidden bg-gray-50 relative">
-
-    <!-- Navbar (takes real space at top) -->
-    <AppNavbar />
+  <div class="w-full flex flex-col overflow-x-hidden bg-gray-50 relative">
 
     <!-- Yaha se blue wala background ka code hai (Right side blue background) -->
     <div class="hidden md:block absolute top-[20px] bottom-0 right-0 w-[20%] bg-[#004a8b] z-0" style="border-top-left-radius: 40%; border-bottom-left-radius: 100% 100%;"></div>
@@ -95,7 +92,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
-import AppNavbar from '../components/layout/AppNavbar.vue'
+
 import HeroSection from '../components/home/HeroSection.vue'
 import BottomTrustBar from '../components/home/BottomTrustBar.vue'
 import StickyActionFooter from '../components/layout/StickyActionFooter.vue'

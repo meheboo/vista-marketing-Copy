@@ -15,13 +15,7 @@ const authStore = useAuthStore()
 const subscriptionStore = useSubscriptionStore()
 const route = useRoute()
 
-watch(() => route.path, (newPath) => {
-  if ((newPath === '/' || newPath === '/pricing') && !authStore.isVerified) {
-    setTimeout(() => {
-      authStore.openVerifyModal()
-    }, 1500)
-  }
-}, { immediate: true })
+// Removed auto-popup logic for the home page as requested by user.
 
 onMounted(() => {
   themeStore.initTheme()
@@ -38,7 +32,7 @@ onMounted(() => {
 <template>
   <div class="app-container font-sans antialiased">
     <AppNavbar data-test="navbar" />
-    <main class="flex-grow min-h-0 relative overflow-hidden">
+    <main class="flex-grow min-h-0 relative">
       <RouterView />
     </main>
     <AppFooter data-test="footer" />
@@ -52,7 +46,6 @@ onMounted(() => {
   width: 100vw;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
   position: relative;
   background-color: var(--bg-main);
   color: var(--text-primary);
@@ -110,7 +103,6 @@ button {
   .app-container {
     min-height: 100vh !important;
     min-height: 100dvh !important; /* Dynamic viewport height for mobile browsers */
-    overflow-x: hidden !important;
     width: 100% !important;
   }
   main {

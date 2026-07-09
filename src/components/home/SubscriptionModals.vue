@@ -67,6 +67,7 @@ const handleResendOtp = async () => {
 const handleVerify = async () => {
   const wasHeroFlow = store.isHeroFlow
   await store.verifyOtpAndCheckout()
+  
   if (wasHeroFlow && !store.error) {
     router.push('/explore')
   }
@@ -114,7 +115,7 @@ const redirectToStudentPortal = () => {
 <template>
   <div v-if="store.currentModal" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-4">
     <!-- Backdrop -->
-    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="handleClose"></div>
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="store.currentModal !== 'otp' ? handleClose() : null"></div>
     
     <!-- Error Toast (Sitting directly above the card) -->
     <div 
@@ -135,6 +136,7 @@ const redirectToStudentPortal = () => {
       
       <!-- Close Button -->
       <button 
+        v-if="store.currentModal !== 'otp'"
         @click="handleClose" 
         aria-label="Close modal"
         class="absolute top-4 right-4 text-[#A78BFA] hover:text-white transition-colors z-10"

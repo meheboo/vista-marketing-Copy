@@ -4,12 +4,17 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     isVerified: false,
     isVerifyModalOpen: false,
+    prefilledMobile: '',
     user: {
       fullName: '',
       mobileNumber: ''
     }
   }),
   actions: {
+    openVerifyModalWithNumber(mobile) {
+      this.prefilledMobile = mobile
+      this.openVerifyModal()
+    },
     openVerifyModal() {
       if (!this.isVerified) {
         this.isVerifyModalOpen = true
@@ -17,6 +22,7 @@ export const useAuthStore = defineStore('auth', {
     },
     closeVerifyModal() {
       this.isVerifyModalOpen = false
+      this.prefilledMobile = ''
     },
     verifyUser(userData) {
       if (userData.fullName && userData.mobileNumber) {

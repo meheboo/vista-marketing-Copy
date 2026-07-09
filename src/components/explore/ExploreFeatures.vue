@@ -12,7 +12,7 @@
     </div>
     
     <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 md:gap-4 max-w-4xl mx-auto">
       
       <!-- Feature 1 -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex flex-col items-center text-center transition-shadow hover:shadow-md">

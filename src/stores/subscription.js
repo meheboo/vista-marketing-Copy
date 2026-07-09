@@ -110,6 +110,7 @@ export const useSubscriptionStore = defineStore('subscription', {
     isExistingUser: false,
     isStatusChecking: false,
     isHeroFlow: false,
+    isLandingFlow: false,
 
     // Auth — loaded from localStorage on startup
     accessToken: getUserFromLocalStorage().accessToken,
@@ -287,6 +288,7 @@ export const useSubscriptionStore = defineStore('subscription', {
       this.loading = false
       this.isStatusChecking = false
       this.isHeroFlow = false
+      this.isLandingFlow = false
     },
 
     showToast(msg) {
@@ -656,7 +658,7 @@ export const useSubscriptionStore = defineStore('subscription', {
         }
 
         // ── Skip checkout if requested (e.g., initial page load verify or hero flow) ──
-        if (skipCheckout || this.isHeroFlow) {
+        if (skipCheckout || this.isHeroFlow || this.isLandingFlow) {
           this.closeModal()
           this.showToast('Successfully verified!')
           this.loading = false

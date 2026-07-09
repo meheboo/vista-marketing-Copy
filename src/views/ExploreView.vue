@@ -1,20 +1,25 @@
 <template>
-  <div class="min-h-screen bg-gray-50 flex flex-col font-sans overflow-x-hidden">
+  <div class="min-h-screen bg-gray-50 flex flex-col font-sans">
     <!-- Navbar -->
     <ExploreNavbar />
     
     <!-- Hero Banner (Purple) -->
     <ExploreHero />
-    <ExploreVideo />
     
-    <!-- Comparison Section -->
-    <div class="max-w-[1300px] mx-auto w-full px-4 md:px-6 py-8">
-      <ExploreComparison />
-    </div>
-
-    <!-- Features Section -->
-    <div class="max-w-[1300px] mx-auto w-full px-4 md:px-6 py-8">
-      <ExploreFeatures />
+    <!-- Comparison & Features Combined Section -->
+    <div class="max-w-[1300px] mx-auto w-full px-4 md:px-6 py-8 md:py-12">
+      <div class="flex flex-col lg:flex-row items-center lg:items-stretch gap-8 lg:gap-6 xl:gap-10">
+        <div class="w-full lg:w-1/2">
+          <ExploreComparison />
+        </div>
+        
+        <!-- Separator -->
+        <div class="w-full lg:w-px h-px lg:h-auto bg-gradient-to-r lg:bg-gradient-to-b from-transparent via-purple-200 to-transparent my-4 lg:my-0"></div>
+        
+        <div class="w-full lg:w-1/2">
+          <ExploreFeatures />
+        </div>
+      </div>
     </div>
     
     <!-- Stats Bar -->
@@ -27,6 +32,8 @@
     
     <!-- Sticky Footer (Pricing) -->
     <ExploreFooter />
+    
+    <SubscriptionModals />
   </div>
 </template>
 
@@ -39,6 +46,7 @@ import ExploreFeatures from '../components/explore/ExploreFeatures.vue'
 import ExploreStats from '../components/explore/ExploreStats.vue'
 import ExploreCarousels from '../components/explore/ExploreCarousels.vue'
 import ExploreFooter from '../components/explore/ExploreFooter.vue'
+import SubscriptionModals from '../components/home/SubscriptionModals.vue'
 </script>
 
 <style scoped>
