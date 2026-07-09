@@ -1,7 +1,7 @@
 <template>
-  <div class="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-hide bg-[#f5edfa] min-h-screen">
+  <div class="flex-1 flex flex-col relative overflow-x-hidden bg-[#f5edfa] pb-[180px] md:pb-0">
     <!-- Right side organic blue wave background -->
-    <div class="absolute top-0 right-0 w-[45%] md:w-[35%] h-full bg-[#004a8b] z-0" style="border-radius: 60% 0 0 40% / 30% 0 0 60%;"></div>
+    <div class="hidden md:block absolute top-0 right-0 w-[45%] md:w-[35%] h-full bg-[#004a8b] z-0" style="border-radius: 60% 0 0 40% / 30% 0 0 60%;"></div>
     
     <HeroSection />
     <BottomTrustBar />

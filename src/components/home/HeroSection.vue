@@ -1,5 +1,5 @@
 <template>
-  <div class="relative w-full max-w-[1300px] mx-auto pt-8 md:pt-10 pb-10 md:pb-8 px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8 z-10 overflow-hidden md:overflow-visible">
+  <div class="relative w-full max-w-[1300px] mx-auto pt-8 md:pt-10 pb-10 md:pb-8 px-4 md:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-8 z-10">
 
     <!-- LEFT: Main Text & Features -->
     <div class="w-full md:w-[45%] flex flex-col gap-4 relative z-10 mt-6 md:mt-4">
@@ -74,8 +74,8 @@
     </div>
 
     <!-- CENTER: Image -->
-    <div class="absolute right-0 top-[260px] w-[55%] flex justify-end items-end h-[400px] z-20 md:relative md:top-0 md:w-[35%] md:justify-center md:items-end md:h-[400px]">
-      <img :src="'/hero-image.png'" alt="Mother and Child" class="max-h-full object-contain object-right md:object-center z-20" />
+    <div class="relative w-full flex justify-center items-end h-[280px] z-20 md:w-[35%] md:h-[400px]">
+      <img :src="'/hero-image.png'" alt="Mother and Child" class="max-h-full object-contain object-center z-20" />
     </div>
 
     <!-- RIGHT: Stats & Form (Unified Box) -->

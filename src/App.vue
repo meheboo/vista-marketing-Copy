@@ -48,11 +48,11 @@ onMounted(() => {
 
 <style>
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
   width: 100vw;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
   position: relative;
   background-color: var(--bg-main);
   color: var(--text-primary);
@@ -91,7 +91,6 @@ onMounted(() => {
 
 main {
   flex: 1;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -109,15 +108,13 @@ button {
 
 @media (max-width: 768px) {
   .app-container {
-    height: 100vh !important;
-    height: 100dvh !important; /* Dynamic viewport height for mobile browsers */
-    overflow: hidden !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important; /* Dynamic viewport height for mobile browsers */
+    overflow-x: hidden !important;
     width: 100% !important;
   }
   main {
     flex: 1 !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
   }

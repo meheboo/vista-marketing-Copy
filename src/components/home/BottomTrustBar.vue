@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full px-4 md:px-6 relative z-10 -mt-8 md:-mt-10 mb-4 md:mb-6 flex justify-center">
+  <div class="w-full px-4 md:px-6 relative z-10 mb-4 md:mb-6 flex justify-center">
     <div class="bg-white rounded-[24px] shadow-xl w-full max-w-[1200px] py-4 md:py-6 px-6 md:px-10 flex flex-nowrap overflow-x-auto scrollbar-hide justify-between items-center gap-6">
       
       <!-- Item 1 -->
